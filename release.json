@@ -2,23 +2,23 @@
   "appName": "山迹 · Tarn",
   "version": "0.1.0",
   "tag": "v0.1.0",
-  "versionCode": 2005,
-  "releasedAt": "2026-12-25",
+  "versionCode": 2006,
+  "releasedAt": "2026-12-26",
   "platform": "Android 7.0+ (arm64-v8a)",
   "apkFileName": "tarn-v0.1.0-android-arm64-v8a.apk",
-  "apkSizeMb": "42.5 MB",
-  "apkSizeBytes": 44597438,
-  "sha256": "1a179be4f083088f9b4e233d483de444cfd3534b866976714b7fed054290b475",
+  "apkSizeMb": "42.7 MB",
+  "apkSizeBytes": 44802958,
+  "sha256": "8365b2e1900845e03bdaba4915f5d2978dda29eca976abd2b01e4525301150c6",
   "downloadUrl": "https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/tarn-v0.1.0-android-arm64-v8a.apk",
   "latestDownloadUrl": "https://github.com/Ljiaooo/tarn-releases/releases/latest/download/tarn-v0.1.0-android-arm64-v8a.apk",
   "checksumsUrl": "https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/SHA256SUMS.txt",
   "releaseUrl": "https://github.com/Ljiaooo/tarn-releases/releases/tag/v0.1.0",
   "issuesUrl": "https://github.com/Ljiaooo/tarn-releases/issues",
   "changelog": [
-    "支持导入后修改轨迹名称，以及随时修改计划路线与山记标题。",
-    "默认采用夜间省电界面，同时导航底图、山记卡片与路线预览地图均默认为亮色暖纸。",
-    "等高线间距精简为 25m 密 / 50m 适中（默认） / 100m 疏三档。",
-    "修复退出导航后定位附近残留轨迹线的问题，并在待命顶部状态栏新增参考轨迹清除按钮。",
-    "修复 Android 8+ 通知栏大图标渲染，支持覆盖安装无缝保留本地离线地图、路线与山记数据。"
+    "离线地图升级为与在线完全同源的高清矢量地形包（含本地离线字体、山影与三档等高线），任意缩放清晰无模糊，支持档案暖纸、曜石夜行与极简省电切换。",
+    "修复运动记录静止时里程虚增、累计爬升虚增以及海拔 500m 与 300m 间剧烈跳变的问题，静止时严格锁定零漂移。",
+    "修复远距离偏航或环线起点误报「剩余 0.02 km · +4 m」的问题，偏航时清晰展示偏离距离与路线全长，在轨时明确显示剩余里程与剩余爬升。",
+    "导航海拔趋势图新增绿色实时位置点（独立于橙色可拖动查看点），拖动查看前方山峰海拔时仍可直观定位当前位置。",
+    "山记主页轨迹渲染图改为默认优先在线加载（不受导航离线开关限制），并全新重绘断网时的简约流线山脊默认背景图。"
   ]
 }
