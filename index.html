@@ -3,602 +3,554 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>山迹 · Tarn — 你的山野，你的轨迹，尽在本机</title>
-  <meta name="description" content="山迹 · Tarn 是一款纯本地离线运行的 Android 户外徒步轨迹导航与记录应用：高对比等高线地形、离线地图缓存、防误报偏航预警与山记归档。">
+  <title>山迹 · Tarn — 纯本地离线户外徒步导航与山记</title>
+  <meta name="description" content="山迹 · Tarn 是一款纯本地离线优先的 Android 户外徒步轨迹导航与记录应用：真实地形等高线、离线缓存、偏航预警与山记归档。">
   <link rel="icon" type="image/svg+xml" href="assets/tarn-icon.svg">
   <link rel="stylesheet" href="font.css">
   <link rel="stylesheet" href="styles.css">
+  <script src="track-data.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">跳至正文</a>
 
-  <!-- Sticky Architectural Top Bar -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="topbar-left">
-        <a class="brand-link" href="#top">
-          <img class="brand-icon" src="assets/tarn-icon.svg" alt="" width="22" height="22">
-          <span>山迹 · Tarn</span>
-        </a>
-        <nav class="top-nav" aria-label="主导航">
-          <a href="#workspace">实时预览</a>
-          <a href="#highlights">核心能力</a>
-          <a href="#gallery">界面细节</a>
-          <a href="#download">获取安装包</a>
-        </nav>
+  <!-- Floating Frosted Glass Top Bar + Hairline Altitude Progress -->
+  <header class="nav-header" id="nav-header">
+    <div class="nav-shell">
+      <a class="brand" href="#top">
+        <img class="brand-icon" src="assets/tarn-icon.svg" alt="" width="24" height="24">
+        <span>山迹 · Tarn</span>
+      </a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#studio" data-nav="studio">实景图台</a>
+        <a href="#compare" data-nav="compare">地貌对照</a>
+        <a href="#features" data-nav="features">细节体验</a>
+        <a href="#download" data-nav="download">下载安装</a>
+      </nav>
+      <div class="nav-right">
+        <span class="nav-ver num" id="nav-ver">v0.1.0</span>
+        <a class="pill-cta" data-release-download data-release-label="short" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/tarn-v0.1.0-android-arm64-v8a.apk">下载 v0.1.0</a>
       </div>
-      <div class="topbar-right">
-        <span class="topbar-ver num" id="topbar-ver">v0.1.0</span>
-        <a class="topbar-cta" data-release-download data-release-label="short" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/tarn-v0.1.0-android-arm64-v8a.apk">下载 APK</a>
-      </div>
+      <div class="nav-progress" id="nav-progress" aria-hidden="true"></div>
     </div>
   </header>
 
-  <!-- Right-Edge Precision Scroll Rail (Wide Desktop >= 1400px) -->
-  <aside class="scroll-rail" aria-hidden="true">
-    <span class="rail-pct num" id="rail-pct">000%</span>
-    <div class="rail-track">
-      <div class="rail-fill" id="rail-fill"></div>
-    </div>
-    <nav class="rail-nav">
-      <a href="#top" data-rail-sec="top" class="is-active">01 概览</a>
-      <a href="#highlights" data-rail-sec="highlights">02 能力</a>
-      <a href="#gallery" data-rail-sec="gallery">03 预览</a>
-      <a href="#download" data-rail-sec="download">04 下载</a>
-    </nav>
-  </aside>
-
-  <main id="main" class="page-frame">
+  <main id="main">
     <!-- =====================================================================
-         01 / TARN — Centered Monumental Hero & Edge-to-Edge Live Workspace
+         1. Atmospheric Hero — Generative Contour Field & Staggered Opening
          ===================================================================== -->
-    <section aria-labelledby="hero-title">
-      <div class="section-bar section-bar-first">
-        <span>01 / TARN · 山迹</span>
-        <span class="section-bar-right">OFFLINE TOPOGRAPHIC HIKING NAVIGATION</span>
-      </div>
+    <section class="hero" aria-labelledby="hero-title">
+      <canvas class="hero-canvas" id="ambient-contours" aria-hidden="true"></canvas>
+      <div class="hero-glow" aria-hidden="true"></div>
 
-      <div class="hero-body">
-        <div class="hero-icon-wrap">
-          <img src="assets/tarn-icon.svg" alt="山迹 Tarn 应用图标" width="82" height="82">
+      <div class="wrap hero-inner">
+        <div class="hero-emblem" data-reveal style="--delay: 0ms">
+          <img src="assets/tarn-icon.svg" alt="山迹 Tarn 图标" width="74" height="74">
         </div>
 
-        <p class="hero-kicker">
-          <span class="hero-kicker-tag">山迹</span>
-          <span>Tarn</span>
+        <h1 class="hero-title" id="hero-title" data-reveal style="--delay: 90ms">
+          山野行迹，<br>皆存<span class="hero-title-accent">掌间</span>。
+        </h1>
+
+        <p class="hero-lead" data-reveal style="--delay: 170ms">
+          山迹 · Tarn 是一款纯本地离线运行的户外徒步导航与记录应用。高对比地形等高线、防误报偏航指引与自动落点山记，不设账号，不传云端。
         </p>
 
-        <h1 class="hero-title" id="hero-title">你的山野。你的轨迹。<br>尽在<span class="hl">本机</span>。</h1>
-
-        <p class="hero-sub">纯本地离线运行的户外徒步导航与记录应用。看等高线、循轨迹、防偏航，将每次进山归档为山记；无需账号，不上传云端。</p>
-
-        <div class="hero-actions">
-          <a class="btn-primary" data-release-download href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/tarn-v0.1.0-android-arm64-v8a.apk">下载 Android 安装包 (v0.1.0)</a>
-          <a class="btn-secondary" href="#workspace">交互预览</a>
-          <a class="btn-secondary" href="#download">SHA-256 校验</a>
-          <a class="btn-secondary" id="hero-rel-link" href="https://github.com/Ljiaooo/tarn-releases/releases/tag/v0.1.0">GitHub Releases</a>
+        <div class="hero-actions" data-reveal style="--delay: 250ms">
+          <a class="btn-hero-primary" data-release-download href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/tarn-v0.1.0-android-arm64-v8a.apk">下载 Android 安装包 (v0.1.0)</a>
+          <a class="btn-hero-ghost" href="#studio">体验实景图台</a>
         </div>
 
-        <p class="hero-meta num" id="hero-meta">ANDROID 7.0+ · ARM64-V8A · 42.5 MB · V0.1.0 · 覆盖安装保留本地数据</p>
-      </div>
-
-      <!-- Full-Width Edge-to-Edge Interactive Workspace Frame -->
-      <div class="workspace-frame" id="workspace">
-        <div class="workspace-chrome">
-          <span><strong>LIVE WORKSPACE</strong> — 武功山绝望坡—金顶线（示例轨迹 · 15.40 km）</span>
-          <span class="num" id="wb-meta-readout">档案暖纸 · 等高线 50m · 透明度 50% · 山影 50%</span>
-        </div>
-
-        <div class="workspace-grid">
-          <div class="workspace-viewport">
-            <div class="map-stage" role="img" aria-label="山迹地形图与等高线轨迹交互演示画面">
-              <img class="map-bg-img" id="wb-bg-img" src="assets/thumb_topo_light.png" alt="档案暖纸地形图底图">
-              <div class="map-hillshade" id="wb-hillshade"></div>
-
-              <svg class="map-svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-                <!-- Dynamic 3-tier vector contours -->
-                <g id="wb-contours-major" fill="none" stroke="#6f4e28" stroke-width="1.6" stroke-linecap="round">
-                  <path d="M-20 456 Q220 398 470 322 T980 184" />
-                  <path d="M-20 304 Q260 246 510 180 T980 68" />
-                  <path d="M210 532 Q490 442 750 364 T980 310" />
-                </g>
-                <g id="wb-contours-mid" fill="none" stroke="#6f4e28" stroke-width="1.0" stroke-linecap="round">
-                  <path d="M-20 382 Q240 324 490 250 T980 124" />
-                  <path d="M80 524 Q360 438 624 348 T980 246" />
-                  <path d="M-20 226 Q254 176 520 116 T980 24" />
-                </g>
-                <g id="wb-contours-fine" fill="none" stroke="#6f4e28" stroke-width="0.7" stroke-linecap="round">
-                  <path d="M-20 418 Q230 360 480 286 T980 154" />
-                  <path d="M-20 342 Q250 284 500 214 T980 94" />
-                  <path d="M148 528 Q425 440 688 356 T980 278" />
-                  <path d="M-20 264 Q256 210 515 148 T980 46" />
-                </g>
-
-                <!-- Unwalked planned reference route (solid slate-blue) -->
-                <path d="M 176 410 L 244 370 L 312 324 L 386 296 L 456 254 L 530 236 L 602 192 L 674 158 L 728 130 L 784 102"
-                  fill="none" stroke="#f7f4ec" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" />
-                <path d="M 176 410 L 244 370 L 312 324 L 386 296 L 456 254 L 530 236 L 602 192 L 674 158 L 728 130 L 784 102"
-                  fill="none" stroke="#285a80" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
-
-                <!-- Walked recorded route (solid warm alpenglow orange) -->
-                <path id="hero-walked-casing" d="M 176 410 L 244 370 L 312 324 L 386 296 L 456 254 L 530 236"
-                  fill="none" stroke="#ffffff" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
-                <path id="hero-walked-path" d="M 176 410 L 244 370 L 312 324 L 386 296 L 456 254 L 530 236"
-                  fill="none" stroke="#d95a1e" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
-
-                <!-- Key Waypoints -->
-                <circle cx="386" cy="296" r="5.5" fill="#1f6e99" stroke="#ffffff" stroke-width="2" />
-                <circle cx="530" cy="236" r="5.5" fill="#1f6e99" stroke="#ffffff" stroke-width="2" />
-                <circle cx="674" cy="158" r="5.5" fill="#1f6e99" stroke="#ffffff" stroke-width="2" />
-
-                <!-- Start / End Markers -->
-                <circle cx="176" cy="410" r="14" fill="#245e46" stroke="#ffffff" stroke-width="2.5" />
-                <text x="176" y="414.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">起</text>
-                <circle cx="784" cy="102" r="14" fill="#285a80" stroke="#ffffff" stroke-width="2.5" />
-                <text x="784" y="106.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">终</text>
-
-                <!-- Live Synced Hiker Marker -->
-                <circle id="hero-hiker-halo" cx="530" cy="236" r="22" fill="rgba(217,90,30,0.24)" />
-                <circle id="hero-hiker-puck" cx="530" cy="236" r="9.5" fill="#d95a1e" stroke="#ffffff" stroke-width="3" />
-              </svg>
-
-              <span class="map-corner-mark map-corner-tl" aria-hidden="true"></span>
-              <span class="map-corner-mark map-corner-tr" aria-hidden="true"></span>
-              <span class="map-corner-mark map-corner-bl" aria-hidden="true"></span>
-              <span class="map-corner-mark map-corner-br" aria-hidden="true"></span>
-            </div>
-
-            <div class="map-status-strip num">
-              <span id="seek-summary"><strong>绝望坡垭口</strong> · 里程 8.62 / 15.40 km · 海拔 1617 m · 坡度 -2.9%</span>
-              <span id="wb-status-mode">在线模式 · 档案暖纸</span>
-            </div>
-          </div>
-
-          <!-- Right Interactive Inspector Panel -->
-          <div class="workspace-inspector">
-            <div class="insp-block">
-              <div class="insp-head">
-                <span>海拔剖面联动</span>
-                <span class="insp-sub num">1420 m – 1918 m</span>
-              </div>
-              <svg class="ele-svg" viewBox="0 0 360 56" preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="dark-ele-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#f28c38" stop-opacity="0.32" />
-                    <stop offset="100%" stop-color="#f28c38" stop-opacity="0.02" />
-                  </linearGradient>
-                </defs>
-                <path d="M 4 46 L 45 40 L 84 32 L 123 35 L 151 28 L 201 32.5 L 247 23.5 L 300 18.5 L 327 15.5 L 356 11 L 356 54 L 4 54 Z" fill="url(#dark-ele-fill)" />
-                <path d="M 4 46 L 45 40 L 84 32 L 123 35 L 151 28 L 201 32.5 L 247 23.5 L 300 18.5 L 327 15.5 L 356 11" fill="none" stroke="#f28c38" stroke-width="2" stroke-linejoin="round" />
-                <line id="ele-playhead" x1="201" y1="4" x2="201" y2="54" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65" />
-                <circle id="ele-dot" cx="201" cy="32.5" r="4.5" fill="#f28c38" stroke="#0e1013" stroke-width="2" />
-              </svg>
-              <label class="sr-only" for="route-seek">沿示例轨迹拖动查看海拔与坡度变化</label>
-              <input class="dark-range" id="route-seek" type="range" min="0" max="100" value="56" step="1">
-              <div class="insp-row-actions">
-                <button type="button" class="mini-btn" id="btn-play-route" aria-pressed="false">播放轨迹</button>
-                <button type="button" class="mini-btn" id="btn-reset-route">重置位置</button>
-              </div>
-            </div>
-
-            <div class="insp-block">
-              <div class="insp-head">
-                <span>底图样式</span>
-                <span class="insp-sub">默认亮色暖纸</span>
-              </div>
-              <div class="layer-thumbs" role="group" aria-label="选择底图样式">
-                <button type="button" class="thumb-btn" data-wb-layer="topo_light" aria-pressed="true">
-                  <img src="assets/thumb_topo_light.png" alt="">
-                  <span>档案暖纸</span>
-                </button>
-                <button type="button" class="thumb-btn" data-wb-layer="topo_dark" aria-pressed="false">
-                  <img src="assets/thumb_topo_dark.png" alt="">
-                  <span>曜石夜行</span>
-                </button>
-                <button type="button" class="thumb-btn" data-wb-layer="satellite" aria-pressed="false">
-                  <img src="assets/thumb_satellite.png" alt="">
-                  <span>卫星影像</span>
-                </button>
-                <button type="button" class="thumb-btn" data-wb-layer="minimal" aria-pressed="false">
-                  <img src="assets/thumb_minimal_dark.png" alt="">
-                  <span>极简省电</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="insp-block">
-              <div class="insp-head">
-                <span>等高线与山影</span>
-                <button type="button" class="mini-btn" id="wb-reset-btn">恢复默认</button>
-              </div>
-              <div class="seg-3" role="group" aria-label="等高线间距三档">
-                <button type="button" class="mini-btn" data-wb-interval="25" aria-pressed="false">25m 密</button>
-                <button type="button" class="mini-btn" data-wb-interval="50" aria-pressed="true">50m 适中</button>
-                <button type="button" class="mini-btn" data-wb-interval="100" aria-pressed="false">100m 疏</button>
-              </div>
-              <div class="slider-line">
-                <label class="slider-head" for="wb-contour-op">
-                  <span>等高线清晰度</span>
-                  <strong id="wb-contour-op-val">50%</strong>
-                </label>
-                <input class="dark-range" id="wb-contour-op" type="range" min="25" max="100" value="50">
-              </div>
-              <div class="slider-line">
-                <label class="slider-head" for="wb-hillshade-op">
-                  <span>山体阴影浓度</span>
-                  <strong id="wb-hillshade-op-val">50%</strong>
-                </label>
-                <input class="dark-range" id="wb-hillshade-op" type="range" min="10" max="85" value="50">
-              </div>
-              <label class="dark-check">
-                <input type="checkbox" id="wb-offline-only">
-                <span>离线模式（仅加载本机离线地图包）</span>
-              </label>
-            </div>
-          </div>
-        </div>
+        <p class="hero-footnote num" id="hero-footnote" data-reveal style="--delay: 320ms">
+          Android 7.0+ (arm64-v8a) · 42.5 MB · 覆盖安装保留本地数据
+        </p>
       </div>
     </section>
 
     <!-- =====================================================================
-         02 / HIGHLIGHTS — 3x2 Hairline Bordered Grid
+         2. Scroll-Depth Interactive HD Topographic Studio (Real 武功山反穿.kml)
          ===================================================================== -->
-    <section id="highlights" aria-labelledby="sec-highlights">
-      <div class="section-bar">
-        <span>02 / HIGHLIGHTS</span>
-        <span class="section-bar-right">CORE CAPABILITIES</span>
-      </div>
-
-      <div class="section-intro">
-        <h2 class="section-heading" id="sec-highlights">为真实山野<span class="hl">而造</span>。</h2>
-        <p class="section-lead">克制的功能边界，全部围绕无信号山野下的读图、循迹、海拔判断与行程归档。</p>
-      </div>
-
-      <div class="highlights-grid">
-        <article class="hl-cell">
-          <span class="hl-num">01</span>
-          <h3 class="hl-title">严格在线 / 离线隔离</h3>
-          <p class="hl-desc">内置中国 34 个省市及经典山脉目录，支持地图自由框选与沿线 1 / 2 / 5 km 走廊缓存。防重复下载，支持随时取消与重启后断点续传；切换离线模式后绝不发起网络请求。</p>
-        </article>
-
-        <article class="hl-cell">
-          <span class="hl-num">02</span>
-          <h3 class="hl-title">暗夜界面配亮色地形</h3>
-          <p class="hl-desc">默认采用夜间省电暗色界面，同时导航底图、路线预览与山记卡片默认均为高对比亮色暖纸，强光与夜行切换同样清晰，也支持在设置中独立调整明暗与重点色。</p>
-        </article>
-
-        <article class="hl-cell">
-          <span class="hl-num">03</span>
-          <h3 class="hl-title">循迹导航与防误报偏航</h3>
-          <p class="hl-desc">导入 GPX / KML / KMZ 路线后自动切入近距导航视角，支持全貌概览与近距跟车一键切换。连续偏离超过设定距离（30 / 50 / 80 m）才触发息屏震动提醒与返航方位指引。</p>
-        </article>
-
-        <article class="hl-cell">
-          <span class="hl-num">04</span>
-          <h3 class="hl-title">气压融合海拔与指南针</h3>
-          <p class="hl-desc">融合手机气压传感器与高程数据平滑计算实时海拔、累计爬升与坡度，遥测栏直接显示气压数值（hPa）；配备实景硬件磁力计指南针与一键原路返航。</p>
-        </article>
-
-        <article class="hl-cell">
-          <span class="hl-num">05</span>
-          <h3 class="hl-title">山记归档与相册自动落点</h3>
-          <p class="hl-desc">导入相册照片时自动读取拍摄时间与 GPS 坐标并精准落点至轨迹。首页卡片默认以首张留影作封面，也可一键切回自适应缩放的 2D 实景矢量地形图，随时修改路线与山记标题。</p>
-        </article>
-
-        <article class="hl-cell">
-          <span class="hl-num">06</span>
-          <h3 class="hl-title">开放格式与整机备份</h3>
-          <p class="hl-desc">零账号零云端依赖，全部数据留存在手机本机。支持导出 1:1 单文件离线 HTML 山记、默认隐藏起终点 300 m 的 GPX / KMZ、6 套分享海报以及完整 .zip 本地备份。</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         03 / INTERFACE — Multi-Panel Architectural Gallery
-         ===================================================================== -->
-    <section id="gallery" aria-labelledby="sec-gallery">
-      <div class="section-bar">
-        <span>03 / INTERFACE</span>
-        <span class="section-bar-right">NAVIGATION · JOURNAL · HEATMAP</span>
-      </div>
-
-      <div class="section-intro">
-        <h2 class="section-heading" id="sec-gallery">每一处细节，经得起<span class="hl">户外检验</span>。</h2>
-        <p class="section-lead">从岔路偏航决策到下山后的山记整理，每个页面都兼顾单手操作与低电量续航。</p>
-      </div>
-
-      <div class="gallery-split">
-        <!-- Panel A: Off-route Inspector -->
-        <article class="gallery-panel">
-          <div class="panel-stage">
-            <div class="alert-bar" id="offroute-banner">
-              <span class="alert-bar-title num" id="offroute-title">偏离参考轨迹 74 m</span>
-              <span class="alert-bar-sub num" id="offroute-sub">向 274° 方向返回主步道 · 息屏时震动提醒</span>
-            </div>
-
-            <svg class="offroute-svg" viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="偏航预警与回归方位示意图">
-              <rect width="640" height="320" fill="#13161b" />
-              <g fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1">
-                <path d="M0 70 Q190 95 360 55 T640 45" />
-                <path d="M0 165 Q210 190 390 140 T640 130" />
-                <path d="M0 260 Q220 278 420 230 T640 220" />
-              </g>
-              <path d="M 190 310 Q 250 225 312 158 T 376 16" fill="none" stroke="#5498c8" stroke-width="62" opacity="0.14" stroke-linecap="round" />
-              <path d="M 190 310 Q 250 225 312 158 T 376 16" fill="none" stroke="#5498c8" stroke-width="4.4" stroke-linecap="round" />
-              <line id="offroute-return-line" x1="432" y1="162" x2="312" y2="158" stroke="#f28c38" stroke-width="2.4" stroke-dasharray="6 5" />
-              <circle cx="312" cy="158" r="5" fill="#5498c8" stroke="#ffffff" stroke-width="2" />
-              <circle id="offroute-halo" cx="432" cy="162" r="20" fill="rgba(242,140,56,0.24)" />
-              <circle id="offroute-dot" cx="432" cy="162" r="8" fill="#f28c38" stroke="#ffffff" stroke-width="2.4" />
-            </svg>
-
-            <div class="panel-btn-row" role="group" aria-label="切换偏航状态">
-              <button type="button" class="mini-btn" data-offroute-state="deviated" aria-pressed="true">偏离 74 m</button>
-              <button type="button" class="mini-btn" data-offroute-state="far" aria-pressed="false">远距 1.24 km</button>
-              <button type="button" class="mini-btn" data-offroute-state="onroute" aria-pressed="false">回到主步道</button>
-            </div>
+    <section class="studio-section" id="studio" aria-label="武功山反穿高清地形与等高线交互图台">
+      <div class="wrap">
+        <div class="studio-stage" id="studio-stage">
+          <div class="studio-topbar">
+            <span class="studio-route-badge">
+              <span class="live-pulse" aria-hidden="true"></span>
+              <span class="num">武功山反穿实测轨迹 · 23.67 km · +2,279 m · 9,150 点</span>
+            </span>
+            <span class="studio-readout num" id="wb-meta-readout">档案暖纸 · 等高线 50m · 透明度 50% · 山影 50%</span>
           </div>
-          <div class="panel-caption">
-            <span><strong>OFF-ROUTE HYSTERESIS</strong> — 连续偏离触发 · 超过 1000 m 换算 km</span>
-            <span>01</span>
-          </div>
-        </article>
 
-        <!-- Panel B: 山记 Dual Cover Showcase -->
-        <article class="gallery-panel">
-          <div class="panel-stage">
-            <div class="journal-pair">
-              <div class="j-card">
-                <div class="j-media">
-                  <img src="assets/thumb_topo_light.png" alt="山记 2D 实景矢量地形封面示例">
-                  <svg class="j-media-svg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                    <path d="M 44 150 L 92 132 L 138 112 L 188 102 L 234 78 L 274 56" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" opacity="0.92" />
-                    <path d="M 44 150 L 92 132 L 138 112 L 188 102 L 234 78 L 274 56" fill="none" stroke="#d95a1e" stroke-width="3.2" stroke-linecap="round" />
-                    <circle cx="44" cy="150" r="6" fill="#245e46" stroke="#ffffff" stroke-width="1.6" />
-                    <circle cx="274" cy="56" r="6" fill="#d95a1e" stroke="#ffffff" stroke-width="1.6" />
-                  </svg>
-                </div>
-                <div class="j-body">
-                  <h3 class="j-title">地形轨迹封面</h3>
-                  <p class="j-meta num">亮色暖纸 · 11.84 km · +842 m</p>
+          <div class="studio-grid">
+            <div class="studio-viewport">
+              <div class="map-canvas-wrap" role="img" aria-label="武功山反穿 23.67 公里实测轨迹与 1440x900 高清地形图、DEM 山体阴影、25/50/100 米等高线实时叠加预览">
+                <img class="map-layer-base" id="wb-bg-img" src="assets/wugongshan_topo_light.jpg" alt="武功山反穿高清档案暖纸地形图" width="1440" height="900">
+                <img class="map-layer-shade" id="wb-hillshade" src="assets/wugongshan_hillshade.webp" alt="" width="1440" height="900">
+                <div class="map-layer-contours" id="wb-contours-layer" aria-hidden="true"></div>
+
+                <svg class="map-layer-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                  <path id="hero-ref-casing" d="" fill="none" stroke="#f7f4ec" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" />
+                  <path id="hero-ref-path" d="" fill="none" stroke="#285a80" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
+                  <path id="hero-walked-casing" d="" fill="none" stroke="#ffffff" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.94" />
+                  <path id="hero-walked-path" d="" fill="none" stroke="#d95a1e" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+                  <g id="hero-landmarks"></g>
+                  <g id="hero-endpoints"></g>
+                  <circle id="hero-hiker-halo" cx="840.6" cy="556.5" r="26" fill="rgba(230,122,60,0.28)" />
+                  <circle id="hero-hiker-puck" cx="840.6" cy="556.5" r="9.5" fill="#e67a3c" stroke="#ffffff" stroke-width="3.2" />
+                </svg>
+              </div>
+
+              <div class="map-landmark-bar">
+                <span class="telemetry-line num" id="seek-summary"><strong>登顶绝望坡</strong> · 12.08 / 23.67 km · 1641 m · 坡度 +8.4%</span>
+                <div class="landmark-pills" role="group" aria-label="快捷飞往武功山反穿关键节点">
+                  <button type="button" class="lm-chip" data-jump-km="0" aria-pressed="false">龙山村起点</button>
+                  <button type="button" class="lm-chip" data-jump-km="6.33" aria-pressed="false">发云界</button>
+                  <button type="button" class="lm-chip" data-jump-km="12.08" aria-pressed="true">绝望坡</button>
+                  <button type="button" class="lm-chip" data-jump-km="13.84" aria-pressed="false">观音宕</button>
+                  <button type="button" class="lm-chip" data-jump-km="17.24" aria-pressed="false">金顶 1919m</button>
                 </div>
               </div>
 
-              <div class="j-card">
-                <div class="j-media">
-                  <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="山记照片留影封面示例">
+              <div class="studio-stats-bar num" aria-label="武功山反穿实测核心指标">
+                <div><span>全程里程</span><strong>23.67 km</strong></div>
+                <div><span>累计爬升</span><strong>+2,279 m</strong></div>
+                <div><span>最高海拔</span><strong>1,919 m</strong></div>
+                <div><span>原始轨迹点</span><strong>9,150 点</strong></div>
+              </div>
+            </div>
+
+            <div class="studio-controls">
+              <div class="ctrl-group">
+                <div class="ctrl-head">
+                  <span>实测海拔剖面</span>
+                  <span class="ctrl-sub num">565 m – 1,919 m</span>
+                </div>
+                <div class="ele-chart-box" id="ele-chart-box" title="按住拖动直接定位轨迹点">
+                  <svg class="ele-svg" viewBox="0 0 360 68" preserveAspectRatio="none" aria-hidden="true">
                     <defs>
-                      <linearGradient id="alpine-dusk" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#2c3948" />
-                        <stop offset="56%" stop-color="#8b664f" />
-                        <stop offset="100%" stop-color="#d7a77e" />
+                      <linearGradient id="ele-grad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#e67a3c" stop-opacity="0.36" />
+                        <stop offset="100%" stop-color="#e67a3c" stop-opacity="0.02" />
                       </linearGradient>
                     </defs>
-                    <rect width="320" height="200" fill="url(#alpine-dusk)" />
-                    <path d="M0 144 L68 102 L124 126 L192 80 L258 118 L320 90 L320 200 L0 200 Z" fill="#323c42" opacity="0.78" />
-                    <path d="M0 166 L82 126 L152 150 L232 108 L320 142 L320 200 L0 200 Z" fill="#181c20" />
+                    <path id="ele-area-path" d="" fill="url(#ele-grad)" />
+                    <path id="ele-line-path" d="" fill="none" stroke="#e67a3c" stroke-width="2" stroke-linejoin="round" />
+                    <line id="ele-playhead" x1="184" y1="3" x2="184" y2="64" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.68" />
+                    <circle id="ele-dot" cx="184" cy="20" r="4.5" fill="#e67a3c" stroke="#0f1116" stroke-width="2" />
                   </svg>
                 </div>
-                <div class="j-body">
-                  <h3 class="j-title">留影照片封面</h3>
-                  <p class="j-meta num">首张照片自动设封面 · EXIF ±8s</p>
+                <label class="sr-only" for="route-seek">拖动滑块沿武功山反穿实测轨迹预览</label>
+                <input class="range-slider" id="route-seek" type="range" min="0" max="259" value="132" step="1">
+                <div class="ctrl-btn-row">
+                  <button type="button" class="soft-btn" id="btn-play-route" aria-pressed="false">漫游轨迹</button>
+                  <button type="button" class="soft-btn" id="btn-reset-route">回到绝望坡</button>
                 </div>
+              </div>
+
+              <div class="ctrl-group">
+                <div class="ctrl-head">
+                  <span>底图风格</span>
+                  <span class="ctrl-sub" id="wb-status-mode">在线模式 · 档案暖纸</span>
+                </div>
+                <div class="layer-grid" role="group" aria-label="切换底图样式">
+                  <button type="button" class="layer-tile" data-wb-layer="topo_light" aria-pressed="true">
+                    <img src="assets/wugongshan_topo_light.jpg" alt="">
+                    <span>档案暖纸</span>
+                  </button>
+                  <button type="button" class="layer-tile" data-wb-layer="topo_dark" aria-pressed="false">
+                    <img src="assets/wugongshan_topo_dark.jpg" alt="">
+                    <span>曜石夜行</span>
+                  </button>
+                  <button type="button" class="layer-tile" data-wb-layer="satellite" aria-pressed="false">
+                    <img src="assets/wugongshan_satellite.jpg" alt="">
+                    <span>卫星影像</span>
+                  </button>
+                  <button type="button" class="layer-tile" data-wb-layer="minimal" aria-pressed="false">
+                    <img src="assets/wugongshan_minimal.jpg" alt="">
+                    <span>极简省电</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <div class="ctrl-head">
+                  <span>等高线与山体阴影</span>
+                  <button type="button" class="soft-btn" id="wb-reset-btn">恢复默认</button>
+                </div>
+                <div class="glider-seg" id="interval-seg" role="group" aria-label="等高线间距三档">
+                  <div class="glider-thumb" id="interval-glider" aria-hidden="true"></div>
+                  <button type="button" data-wb-interval="25" data-idx="0" aria-pressed="false">25m 密</button>
+                  <button type="button" data-wb-interval="50" data-idx="1" aria-pressed="true">50m 适中</button>
+                  <button type="button" data-wb-interval="100" data-idx="2" aria-pressed="false">100m 疏</button>
+                </div>
+                <div>
+                  <label class="slider-meta" for="wb-contour-op">
+                    <span>等高线清晰度</span>
+                    <strong class="num" id="wb-contour-op-val">50%</strong>
+                  </label>
+                  <input class="range-slider" id="wb-contour-op" type="range" min="0" max="100" value="50">
+                </div>
+                <div>
+                  <label class="slider-meta" for="wb-hillshade-op">
+                    <span>山体阴影浓度</span>
+                    <strong class="num" id="wb-hillshade-op-val">50%</strong>
+                  </label>
+                  <input class="range-slider" id="wb-hillshade-op" type="range" min="0" max="85" value="50">
+                </div>
+                <label class="offline-toggle">
+                  <input type="checkbox" id="wb-offline-only">
+                  <span>仅加载已下载离线地图（严格零流量）</span>
+                </label>
               </div>
             </div>
-
-            <p class="j-note">「山记」默认优先选用本条记录的第一张留影照片作为封面，也可随时从相册重新上传或切换为 2D 实景矢量地形图。支持一键导出含渲染地图 PNG 的单文件离线 HTML 报告。</p>
           </div>
-          <div class="panel-caption">
-            <span><strong>MOUNTAIN JOURNAL</strong> — 地形卡片 · 相册落点 · 1:1 离线 HTML</span>
-            <span>02</span>
-          </div>
-        </article>
-
-        <!-- Panel C: Full-Width 26-Week Activity Heatmap -->
-        <article class="gallery-panel gallery-panel-full">
-          <div class="panel-stage">
-            <div class="heatmap-layout">
-              <div>
-                <h3 class="dl-title">年度徒步热力图</h3>
-                <p class="dl-copy">按日历周汇总近 26 周徒步频次、单日里程与累计爬升，记录每一次进山节奏（下方为示例数据）。</p>
-                <div class="ledger-flex num">
-                  <div>
-                    <span class="ledger-k">年度里程（示例）</span>
-                    <span class="ledger-v">156.2 km</span>
-                  </div>
-                  <div>
-                    <span class="ledger-k">累计爬升</span>
-                    <span class="ledger-v">+8,737 m</span>
-                  </div>
-                  <div>
-                    <span class="ledger-k">活跃天数</span>
-                    <span class="ledger-v">12 天</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="heatmap-box">
-                <div class="heatmap-top">
-                  <strong>近 26 周活动分布</strong>
-                  <span class="num" id="heatmap-detail">2026-12-19 · 19.5 km · 爬升 +1120 m（示例）</span>
-                </div>
-                <div class="heatmap-grid" id="heatmap-grid" aria-hidden="true"></div>
-                <div class="panel-btn-row" role="group" aria-label="查看示例日期记录">
-                  <button type="button" class="mini-btn num" data-heat-pick="173" aria-pressed="true">12-19 · 19.5 km</button>
-                  <button type="button" class="mini-btn num" data-heat-pick="96" aria-pressed="false">10-03 · 21.4 km</button>
-                  <button type="button" class="mini-btn num" data-heat-pick="26" aria-pressed="false">07-25 · 18.9 km</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="panel-caption">
-            <span><strong>PERSONAL LEDGER</strong> — 26-WEEK ACTIVITY HEATMAP (SAMPLE DATA)</span>
-            <span>03</span>
-          </div>
-        </article>
+        </div>
       </div>
     </section>
 
     <!-- =====================================================================
-         04 / GET TARN — Architectural Split Download & Checksum Matrix
+         3. Interactive Drag-to-Compare Lens (Satellite ↔ Archival Topography)
          ===================================================================== -->
-    <section id="download" aria-labelledby="sec-download">
-      <div class="section-bar">
-        <span>04 / GET TARN</span>
-        <span class="section-bar-right">STANDALONE ANDROID RELEASE</span>
+    <section class="section-block" id="compare" aria-labelledby="sec-compare">
+      <div class="wrap">
+        <div class="section-header" data-reveal>
+          <h2 class="section-title" id="sec-compare">把真实地貌，提炼成一眼可读的等高线。</h2>
+          <p class="section-desc">左右拖动中轴，对照武功山反穿同一区域的航拍卫星实景与档案暖纸地形图。夜间省电界面默认搭配亮色暖纸底图，强光下也无需费力辨认坡度与山脊。</p>
+        </div>
+
+        <div class="compare-stage" id="compare-stage" style="--split: 52%" data-reveal>
+          <!-- Left / Base: Real z=14 Satellite + subtle white contours -->
+          <div class="compare-layer">
+            <img src="assets/wugongshan_satellite.jpg" alt="武功山反穿高清航拍卫星实景" width="1440" height="900">
+            <div class="compare-sat-contours" aria-hidden="true"></div>
+          </div>
+
+          <!-- Right / Clipped: Real HD Archival Topographic Card (MVT + DEM Hillshade + 50m Sepia Contours) -->
+          <div class="compare-layer compare-top">
+            <img src="assets/wugongshan_journal_card.jpg" alt="武功山反穿档案暖纸高清地形与 50 米等高线图" width="800" height="500">
+          </div>
+
+          <!-- Shared Real Route Thread Across Both Sides -->
+          <svg class="compare-route-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+            <path id="compare-route-casing" d="" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" />
+            <path id="compare-route-path" d="" fill="none" stroke="#e67a3c" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+
+          <div class="compare-divider" aria-hidden="true"></div>
+          <button type="button" class="compare-knob" id="compare-knob" role="slider" aria-label="拖动对比卫星实景与等高线地形图" aria-valuemin="8" aria-valuemax="92" aria-valuenow="52">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M6.5 4.5L2.5 9L6.5 13.5M11.5 4.5L15.5 9L11.5 13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <span class="compare-tag compare-tag-left">高清卫星影像 + 等高线</span>
+          <span class="compare-tag compare-tag-right">档案暖纸地形图 · 50m</span>
+        </div>
       </div>
+    </section>
 
-      <div class="section-intro">
-        <h2 class="section-heading" id="sec-download">获取山迹，断网<span class="hl">立即可用</span>。</h2>
-        <p class="section-lead">纯净对外正式版不含任何预置演示轨迹；沿用同一包名与签名证书，后续新版本直接覆盖安装即可无缝保留离线地图、路线与山记。</p>
+    <!-- =====================================================================
+         4. Specular Bento Showcase (Off-Route, Offline, 山记, Heatmap)
+         ===================================================================== -->
+    <section class="section-block" id="features" aria-labelledby="sec-features">
+      <div class="wrap">
+        <div class="section-header" data-reveal>
+          <h2 class="section-title" id="sec-features">克制，但经得起真实进山的每一公里。</h2>
+          <p class="section-desc">剔除社交信息流与冗余功能，把精力留给离线读图、准确预警、真实海拔与安静的山记归档。</p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Card 1: Real Zoomed Off-Route Inspector -->
+          <article class="bento-card bento-span-7" data-specular data-reveal>
+            <div>
+              <h3 class="bento-title">防误报偏航与回归方位</h3>
+              <p class="bento-copy">单次定位漂移不误报，连续偏离超过阈值（30 / 50 / 80 m）才触发息屏震动并指示回归方向；超过 1000 m 自动换算 km，退出导航即刻清空轨迹残线。</p>
+            </div>
+
+            <div class="offroute-alert" id="offroute-banner">
+              <div>
+                <strong class="num" id="offroute-title">偏离参考轨迹 74 m</strong>
+                <span class="num" id="offroute-sub">向 274° 方向返回主步道 · 息屏时震动提醒</span>
+              </div>
+            </div>
+
+            <div class="offroute-frame" role="img" aria-label="绝望坡至观音宕真实局部地形等高线与偏航回归演示">
+              <img src="assets/wugongshan_offroute_zoom.jpg" alt="绝望坡至观音宕高清局部地形与 25 米等高线" width="960" height="540">
+              <svg viewBox="0 0 960 540" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path id="offroute-corridor" d="" fill="none" stroke="#5799c9" stroke-width="72" opacity="0.2" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="offroute-trail-casing" d="" fill="none" stroke="#090b0f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.72" />
+                <path id="offroute-trail" d="" fill="none" stroke="#62a8db" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" />
+                <line id="offroute-return-line" class="return-dash" x1="636" y1="302" x2="504.5" y2="310.7" stroke="#f59c62" stroke-width="3" stroke-dasharray="8 6" />
+                <circle cx="504.5" cy="310.7" r="6" fill="#62a8db" stroke="#ffffff" stroke-width="2.2" />
+                <circle id="offroute-halo" cx="636" cy="302" r="24" fill="rgba(230,122,60,0.3)" />
+                <circle id="offroute-dot" cx="636" cy="302" r="9.5" fill="#e67a3c" stroke="#ffffff" stroke-width="2.8" />
+              </svg>
+            </div>
+
+            <div class="ctrl-btn-row" role="group" aria-label="切换偏航演示状态">
+              <button type="button" class="soft-btn" data-offroute-state="deviated" aria-pressed="true">偏离 74 m</button>
+              <button type="button" class="soft-btn" data-offroute-state="far" aria-pressed="false">远距 1.24 km</button>
+              <button type="button" class="soft-btn" data-offroute-state="onroute" aria-pressed="false">回到主步道</button>
+            </div>
+          </article>
+
+          <!-- Card 2: Offline Cache & Auto-Resume -->
+          <article class="bento-card bento-span-5" data-specular data-reveal style="--delay: 80ms">
+            <div>
+              <h3 class="bento-title">按需缓存，断网隔离</h3>
+              <p class="bento-copy">覆盖中国 34 个省市及经典山脉目录，支持地图框选与沿线 1 / 2 / 5 km 走廊缓存。防重复下载，支持随时取消与重启自动续传。</p>
+            </div>
+
+            <div class="corridor-viz" aria-label="沿轨迹离线走廊宽度预览">
+              <svg viewBox="0 0 360 124" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
+                  <line x1="0" y1="31" x2="360" y2="31" /><line x1="0" y1="62" x2="360" y2="62" /><line x1="0" y1="93" x2="360" y2="93" />
+                  <line x1="90" y1="0" x2="90" y2="124" /><line x1="180" y1="0" x2="180" y2="124" /><line x1="270" y1="0" x2="270" y2="124" />
+                </g>
+                <path id="corridor-band" d="M 28 96 C 82 88, 110 42, 168 48 C 222 54, 258 26, 332 34" fill="none" stroke="rgba(230,122,60,0.22)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M 28 96 C 82 88, 110 42, 168 48 C 222 54, 258 26, 332 34" fill="none" stroke="#e67a3c" stroke-width="2.6" stroke-linecap="round" />
+                <circle cx="28" cy="96" r="4.5" fill="#245e46" stroke="#ffffff" stroke-width="1.6" />
+                <circle cx="332" cy="34" r="4.5" fill="#5799c9" stroke="#ffffff" stroke-width="1.6" />
+              </svg>
+              <div class="corridor-meta num">
+                <span id="corridor-label">沿轨迹 ±2 km 走廊缓冲</span>
+                <strong id="corridor-size">预计 36.2 MB · z11–z16</strong>
+              </div>
+              <div class="ctrl-btn-row" role="group" aria-label="切换沿线离线缓存走廊宽度">
+                <button type="button" class="soft-btn num" data-corridor="1" aria-pressed="false">1 km</button>
+                <button type="button" class="soft-btn num" data-corridor="2" aria-pressed="true">2 km</button>
+                <button type="button" class="soft-btn num" data-corridor="5" aria-pressed="false">5 km</button>
+              </div>
+            </div>
+
+            <div class="offline-list num">
+              <div class="offline-item">
+                <div class="offline-item-row">
+                  <strong>武功山全景离线包</strong>
+                  <span>已就绪 · 36.2 MB</span>
+                </div>
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill" style="width: 100%"></div>
+                </div>
+              </div>
+              <div class="offline-item">
+                <div class="offline-item-row">
+                  <strong>江西·萍乡山脉走廊</strong>
+                  <span>断点续传 · 78%</span>
+                </div>
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill" style="width: 78%"></div>
+                </div>
+              </div>
+              <div class="offline-item">
+                <div class="offline-item-row">
+                  <strong>离线模式隔离</strong>
+                  <span>严格零外部请求</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: 山记 Dual Cover & Offline HTML Archive -->
+          <article class="bento-card bento-span-6" data-specular data-reveal>
+            <div>
+              <h3 class="bento-title">山记归档与留影封面</h3>
+              <p class="bento-copy">导入相册照片时按拍摄时间与 GPS 自动落点至轨迹，默认以首张留影作封面，也可一键切回 2D 实景地形图；随时修改路线与山记标题。</p>
+            </div>
+
+            <div class="journal-showcase">
+              <div class="journal-cover-frame">
+                <div class="journal-cover-layer" id="jcover-topo">
+                  <img src="assets/wugongshan_journal_card.jpg" alt="武功山反穿 2D 实景地形封面" width="800" height="500">
+                  <svg viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+                    <path id="jcard-track-casing" d="" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
+                    <path id="jcard-track-path" d="" fill="none" stroke="#d95a1e" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="699.3" cy="122.8" r="16" fill="#245e46" stroke="#ffffff" stroke-width="3.6" />
+                    <circle cx="539.4" cy="665.8" r="16" fill="#d95a1e" stroke="#ffffff" stroke-width="3.6" />
+                  </svg>
+                </div>
+                <div class="journal-cover-layer is-hidden" id="jcover-sat">
+                  <img src="assets/wugongshan_satellite.jpg" alt="武功山反穿卫星航拍封面" width="1440" height="900">
+                  <svg viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+                    <path id="jcard-sat-path" d="" fill="none" stroke="#f59c62" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
+                  </svg>
+                </div>
+              </div>
+              <div class="journal-footer">
+                <div>
+                  <strong>武功山反穿 · 龙山村至正门</strong>
+                  <span class="num">23.67 km · +2,279 m · 最高 1,919 m</span>
+                </div>
+                <div class="ctrl-btn-row" role="group" aria-label="切换山记封面样式">
+                  <button type="button" class="soft-btn" data-jcover="topo" aria-pressed="true">地形封面</button>
+                  <button type="button" class="soft-btn" data-jcover="sat" aria-pressed="false">实景封面</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: Barometer, Privacy & Open Exports -->
+          <article class="bento-card bento-span-6" data-specular data-reveal style="--delay: 80ms">
+            <div>
+              <h3 class="bento-title">真实遥测，数据归你所有</h3>
+              <p class="bento-copy">气压计融合真实海拔、硬件磁力计指南针与可拖动三档遥测仪表；分享导出默认保护隐私，全部记录随时整机打包带走。</p>
+            </div>
+
+            <div class="telemetry-strip num" aria-label="气压计海拔与指南针仪器示例">
+              <div class="gauge-box">
+                <span class="gauge-label">气压融合海拔</span>
+                <strong class="gauge-val">1,641 m</strong>
+                <span class="gauge-sub">实时气压 836.4 hPa</span>
+              </div>
+              <div class="gauge-box gauge-compass">
+                <svg class="compass-dial" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">
+                  <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" />
+                  <circle cx="32" cy="32" r="22" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="2 4" />
+                  <g class="compass-needle">
+                    <polygon points="32,10 36,32 28,32" fill="#e67a3c" />
+                    <polygon points="32,54 36,32 28,32" fill="rgba(255,255,255,0.35)" />
+                  </g>
+                  <circle cx="32" cy="32" r="3" fill="#ffffff" />
+                </svg>
+                <div>
+                  <span class="gauge-label">硬件磁力计指向</span>
+                  <strong class="gauge-val">N 342°</strong>
+                  <span class="gauge-sub">实时方位 · 坡度 +8.4%</span>
+                </div>
+              </div>
+            </div>
+
+            <ul class="feature-pills-list">
+              <li>
+                <strong>气压与海拔融合</strong>
+                <span>平滑爬升与坡度 · 实时 hPa 数值</span>
+              </li>
+              <li>
+                <strong>1:1 单文件离线 HTML 山记</strong>
+                <span>内嵌渲染地图与海拔曲线，离线可看</span>
+              </li>
+              <li>
+                <strong>GPX / KMZ 与 6 套海报</strong>
+                <span>默认隐藏起终点 300 m 保护住址</span>
+              </li>
+              <li>
+                <strong>整机本地 .zip 备份</strong>
+                <span>无账号无追踪，覆盖升级无缝保留</span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- Card 5: Full-Width 26-Week Activity Heatmap -->
+          <article class="bento-card bento-span-12" data-specular data-reveal>
+            <div class="heatmap-split">
+              <div>
+                <h3 class="bento-title">近 26 周徒步热力图</h3>
+                <p class="bento-copy">按日历周安静记录每一次出发的里程与累计爬升（以下展示示例年度数据）。</p>
+                <div class="stat-row num">
+                  <div>
+                    <span class="stat-k">年度里程（示例）</span>
+                    <span class="stat-v">156.2 km</span>
+                  </div>
+                  <div>
+                    <span class="stat-k">累计爬升</span>
+                    <span class="stat-v">+8,737 m</span>
+                  </div>
+                  <div>
+                    <span class="stat-k">活跃天数</span>
+                    <span class="stat-v">12 天</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="heatmap-card">
+                <div class="heatmap-top">
+                  <strong>活动强度分布</strong>
+                  <span class="num" id="heatmap-detail">2026-12-19 · 23.67 km · 爬升 +2279 m（武功山反穿）</span>
+                </div>
+                <div class="heatmap-grid" id="heatmap-grid" aria-hidden="true"></div>
+                <div class="ctrl-btn-row" role="group" aria-label="切换查看示例徒步日期">
+                  <button type="button" class="soft-btn num" data-heat-pick="173" aria-pressed="true">12-19 · 23.67 km</button>
+                  <button type="button" class="soft-btn num" data-heat-pick="96" aria-pressed="false">10-03 · 21.4 km</button>
+                  <button type="button" class="soft-btn num" data-heat-pick="26" aria-pressed="false">07-25 · 18.9 km</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
       </div>
+    </section>
 
-      <div class="download-grid">
-        <!-- Col 1: Version & Changelog -->
-        <div class="dl-col">
-          <div class="dl-eyebrow">
-            <span>RELEASE NOTES</span>
-            <span class="num" id="rel-date">2026-12-25</span>
-          </div>
-          <h3 class="dl-title num" id="rel-version-heading">版本 <span class="hl">v0.1.0</span>。</h3>
-          <p class="dl-copy">本版重点优化了路线与山记重命名、暗夜界面与亮色地图默认搭配，并修复退出导航后轨迹残线与通知栏大图标渲染问题。</p>
-          <ul class="check-list" id="rel-changelog">
-            <li>支持导入后修改轨迹名称，以及随时修改计划路线与山记标题。</li>
-            <li>默认采用夜间省电界面，同时导航底图、山记卡片与路线预览地图均默认为亮色暖纸。</li>
-            <li>等高线间距精简为 25m 密 / 50m 适中（默认） / 100m 疏三档。</li>
-            <li>修复退出导航后定位附近残留轨迹线的问题，并在待命顶部状态栏新增参考轨迹清除按钮。</li>
-            <li>修复 Android 8+ 通知栏大图标渲染，支持覆盖安装无缝保留本地离线地图、路线与山记数据。</li>
-          </ul>
-        </div>
+    <!-- =====================================================================
+         5. Quiet Gallery Download & SHA-256 Verification Finale
+         ===================================================================== -->
+    <section class="download-section" id="download" aria-labelledby="sec-download">
+      <div class="wrap">
+        <div class="download-shell" data-reveal>
+          <div class="download-grid">
+            <div class="dl-left">
+              <h2 class="dl-heading" id="sec-download">下载山迹，轻装进山。</h2>
+              <p class="dl-ver-line num" id="rel-ver-line">当前版本 v0.1.0 · 更新于 2026-12-25</p>
+              <p class="dl-note">纯净对外正式版无预置演示轨迹；沿用同一包名与签名，覆盖安装自动保留此前已下载的离线地图、计划路线与山记留影。</p>
+              <ul class="changelog" id="rel-changelog">
+                <li>支持导入后修改轨迹名称，以及随时修改计划路线与山记标题。</li>
+                <li>默认采用夜间省电界面，同时导航底图、山记卡片与路线预览地图均默认为亮色暖纸。</li>
+                <li>等高线间距精简为 25m 密 / 50m 适中（默认） / 100m 疏三档。</li>
+                <li>修复退出导航后定位附近残留轨迹线的问题，并在待命顶部状态栏新增参考轨迹清除按钮。</li>
+                <li>修复 Android 8+ 通知栏大图标渲染，支持覆盖安装无缝保留本地离线地图、路线与山记数据。</li>
+              </ul>
+            </div>
 
-        <!-- Col 2: Featured Android Download Box -->
-        <div class="dl-col dl-col-featured">
-          <div class="dl-eyebrow">
-            <span class="dl-eyebrow-accent">ANDROID · RECOMMENDED</span>
-            <span class="num" id="rel-vc">VC 2005</span>
-          </div>
-          <h3 class="dl-title">Android 64 位安装包</h3>
-          <div class="dl-spec-table">
-            <div class="dl-spec-row">
-              <span>文件名</span>
-              <span id="rel-filename">tarn-v0.1.0-android-arm64-v8a.apk</span>
-            </div>
-            <div class="dl-spec-row">
-              <span>架构 / 系统</span>
-              <span id="rel-platform">Android 7.0+ (arm64-v8a)</span>
-            </div>
-            <div class="dl-spec-row">
-              <span>体积</span>
-              <span id="rel-size">42.5 MB</span>
-            </div>
-            <div class="dl-spec-row">
-              <span>覆盖升级</span>
-              <span>保留离线地图 / 路线 / 山记</span>
-            </div>
-          </div>
-          <a class="btn-primary dl-btn-full" data-release-download href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/tarn-v0.1.0-android-arm64-v8a.apk">下载 Android 安装包 (v0.1.0)</a>
-          <div class="dl-links-row">
-            <a id="rel-sums-link" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/SHA256SUMS.txt">下载 SHA256SUMS.txt</a>
-            <a id="rel-page-link" href="https://github.com/Ljiaooo/tarn-releases/releases/tag/v0.1.0">查看 Release 页面</a>
-          </div>
-        </div>
+            <div class="dl-right">
+              <div class="spec-box">
+                <div class="spec-line">
+                  <span>安装包</span>
+                  <span class="num" id="rel-filename">tarn-v0.1.0-android-arm64-v8a.apk</span>
+                </div>
+                <div class="spec-line">
+                  <span>适用设备</span>
+                  <span class="num" id="rel-platform">Android 7.0+ (arm64-v8a)</span>
+                </div>
+                <div class="spec-line">
+                  <span>版本与体积</span>
+                  <span class="num" id="rel-size-vc">42.5 MB · versionCode 2005</span>
+                </div>
+                <div class="spec-line">
+                  <span>iOS 状态</span>
+                  <span>暂未公开打包分发</span>
+                </div>
+              </div>
 
-        <!-- Col 3: SHA-256 Terminal Verification -->
-        <div class="dl-col">
-          <div class="dl-eyebrow">
-            <span>INTEGRITY CHECKSUM</span>
-            <span>SHA-256</span>
-          </div>
-          <h3 class="dl-title">安装包校验</h3>
-          <p class="dl-copy">下载完成后可比对以下 SHA-256 摘要，确认安装包未经篡改。</p>
-          <div class="terminal-box">
-            <div class="terminal-head">
-              <span>&gt;_ SHA256SUMS.TXT</span>
-              <button type="button" class="mini-btn" id="btn-copy-sha">复制校验码</button>
-            </div>
-            <div class="terminal-body" id="rel-sha">1a179be4f083088f9b4e233d483de444cfd3534b866976714b7fed054290b475</div>
-          </div>
-          <div class="dl-links-row">
-            <a href="release.json">查看 release.json 元数据</a>
-          </div>
-        </div>
+              <a class="btn-hero-primary" style="width: 100%;" data-release-download href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/tarn-v0.1.0-android-arm64-v8a.apk">下载 Android 安装包 (v0.1.0)</a>
 
-        <!-- Col 4: Platform Scope & Local Privacy -->
-        <div class="dl-col">
-          <div class="dl-eyebrow">
-            <span>PLATFORM MATRIX</span>
-            <span>LOCAL-FIRST</span>
-          </div>
-          <h3 class="dl-title">支持范围与数据归属</h3>
-          <div class="platform-matrix">
-            <div class="platform-row">
-              <span class="platform-name">Android (arm64-v8a)</span>
-              <span class="platform-status-ok">AVAILABLE</span>
-              <p class="platform-desc">适配主流 64 位 Android 手机，首次安装与覆盖升级均无需网络账号。</p>
-            </div>
-            <div class="platform-row">
-              <span class="platform-name">iOS</span>
-              <span class="platform-status-wait">PLANNED</span>
-              <p class="platform-desc">暂未公开分发安装包，后续完成打包后同步更新至此页面。</p>
-            </div>
-            <div class="platform-row">
-              <span class="platform-name">本机数据迁移</span>
-              <span class="platform-status-ok">ZIP BACKUP</span>
-              <p class="platform-desc">所有轨迹、离线包与照片副本均保存在设备本地，可在设置内一键导出 .zip 备份。</p>
+              <div class="sha-card">
+                <div class="sha-head">
+                  <span>SHA-256 校验码</span>
+                  <button type="button" class="soft-btn" id="btn-copy-sha">复制校验码</button>
+                </div>
+                <code class="sha-val" id="rel-sha">1a179be4f083088f9b4e233d483de444cfd3534b866976714b7fed054290b475</code>
+              </div>
+
+              <div class="dl-secondary-links">
+                <a id="rel-sums-link" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/SHA256SUMS.txt">SHA256SUMS.txt</a>
+                <a id="rel-page-link" href="https://github.com/Ljiaooo/tarn-releases/releases/tag/v0.1.0">GitHub Releases</a>
+                <a id="rel-issues-link" href="https://github.com/Ljiaooo/tarn-releases/issues">问题与建议</a>
+                <a href="release.json">release.json</a>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </section>
-
-    <!-- Closing CTA -->
-    <section class="closing-cta" aria-labelledby="sec-closing">
-      <h2 id="sec-closing">一起打磨<span class="hl">山迹</span>。</h2>
-      <p>遇到路线导入异常、地图显示细节或徒步场景需求，欢迎直接在发布仓库提交反馈。</p>
-      <div class="hero-actions">
-        <a class="btn-primary" id="rel-issues-link" href="https://github.com/Ljiaooo/tarn-releases/issues">提交问题与建议</a>
-        <a class="btn-secondary" href="https://github.com/Ljiaooo/tarn-releases/releases">查看历史版本</a>
-      </div>
-    </section>
-
-    <!-- Architectural Footer -->
-    <footer>
-      <div class="footer-grid">
-        <div class="footer-col">
-          <a class="brand-link" href="#top" style="padding:0; border:0;">
-            <img class="brand-icon" src="assets/tarn-icon.svg" alt="" width="22" height="22">
-            <span>山迹 · Tarn</span>
-          </a>
-          <p class="footer-brand-desc">纯本地离线优先的户外徒步轨迹导航与记录应用。你的轨迹与留影，只属于你的设备。</p>
-        </div>
-
-        <div class="footer-col">
-          <p class="footer-col-title">页面导航</p>
-          <a href="#workspace">实时工作台预览</a>
-          <a href="#highlights">核心能力</a>
-          <a href="#gallery">界面与山记细节</a>
-          <a href="#download">下载与校验</a>
-        </div>
-
-        <div class="footer-col">
-          <p class="footer-col-title">发布与下载</p>
-          <a data-release-download data-release-label="short" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/tarn-v0.1.0-android-arm64-v8a.apk">下载 v0.1.0</a>
-          <a href="https://github.com/Ljiaooo/tarn-releases/releases">GitHub Releases</a>
-          <a href="release.json">release.json</a>
-        </div>
-
-        <div class="footer-col">
-          <p class="footer-col-title">反馈与许可</p>
-          <a href="https://github.com/Ljiaooo/tarn-releases/issues">提交 Issue 反馈</a>
-          <a href="OFL.txt">Instrument Sans 字体许可 (OFL)</a>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <span>© 2026 山迹 · Tarn</span>
-        <span>LOCAL-FIRST · OFFLINE HIKING NAVIGATION</span>
-      </div>
-    </footer>
   </main>
+
+  <footer class="wrap site-footer">
+    <span>© 2026 山迹 · Tarn — 本地离线优先的户外徒步导航</span>
+    <div class="footer-links">
+      <a href="#studio">实景图台</a>
+      <a href="#download">下载安装</a>
+      <a href="https://github.com/Ljiaooo/tarn-releases/issues">反馈问题</a>
+      <a href="OFL.txt">字体许可 (OFL)</a>
+    </div>
+  </footer>
 </body>
 </html>

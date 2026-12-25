@@ -1,88 +1,321 @@
 (() => {
   'use strict';
 
-  // ---------------------------------------------------------------------------
-  // 1. Live Workspace Elevation Scrubber & Route Playback
-  // Sample route: 武功山 · 绝望坡—金顶线（15.40 km，+1018 m）
-  // ---------------------------------------------------------------------------
-  const routePts = [
-    { dist: 0.0, ele: 1420, grade: 4.8, x: 176, y: 410, label: '龙山村起点' },
-    { dist: 1.8, ele: 1510, grade: 5.0, x: 244, y: 370, label: '林间石阶' },
-    { dist: 3.5, ele: 1625, grade: 6.8, x: 312, y: 324, label: '高山草甸' },
-    { dist: 5.2, ele: 1580, grade: -2.6, x: 386, y: 296, label: '发云界补给点' },
-    { dist: 6.4, ele: 1680, grade: 8.3, x: 456, y: 254, label: '风车口脊线' },
-    { dist: 8.6, ele: 1615, grade: -3.0, x: 530, y: 236, label: '绝望坡垭口' },
-    { dist: 10.6, ele: 1742, grade: 6.4, x: 602, y: 192, label: '好汉坡' },
-    { dist: 12.9, ele: 1810, grade: 3.0, x: 674, y: 158, label: '观音宕水源' },
-    { dist: 14.1, ele: 1855, grade: 3.8, x: 728, y: 130, label: '吊马桩' },
-    { dist: 15.4, ele: 1918, grade: 4.8, x: 784, y: 102, label: '武功山金顶' },
-  ];
-  const totalDist = routePts[routePts.length - 1].dist;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
 
-  const seekRange = document.getElementById('route-seek');
-  const walkedPath = document.getElementById('hero-walked-path');
-  const walkedCasing = document.getElementById('hero-walked-casing');
+  // ===========================================================================
+  // 1. AMBIENT GENERATIVE TOPOGRAPHIC CONTOUR FIELD (Subtle 60fps Hero Canvas)
+  // Whispered mountain altitude isolines that gently breathe & respond to pointer
+  // ===========================================================================
+  const heroCanvas = document.getElementById('ambient-contours');
+  if (heroCanvas) {
+    const ctx = heroCanvas.getContext('2d');
+    let cw = 0, ch = 0, dpr = 1;
+    let mx = 0.5, my = 0.45, targetMx = 0.5, targetMy = 0.45;
+    let phase = 0;
+    let canvasInView = true;
+
+    function resizeCanvas() {
+      const rect = heroCanvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = Math.max(300, rect.width);
+      ch = Math.max(300, rect.height);
+      heroCanvas.width = Math.round(cw * dpr);
+      heroCanvas.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawAmbientContours(t) {
+      ctx.clearRect(0, 0, cw, ch);
+      mx = lerp(mx, targetMx, 0.045);
+      my = lerp(my, targetMy, 0.045);
+
+      const lineCount = 13;
+      const dxShift = (mx - 0.5) * 28;
+      const dyShift = (my - 0.5) * 18;
+
+      for (let i = 0; i < lineCount; i++) {
+        const ratio = i / (lineCount - 1);
+        const baseY = ch * (0.14 + ratio * 0.78) + dyShift * (0.4 + ratio * 0.6);
+        const isIndex = i % 4 === 2;
+
+        ctx.beginPath();
+        const steps = 64;
+        for (let s = 0; s <= steps; s++) {
+          const u = s / steps;
+          const x = u * (cw + 40) - 20;
+          // Smooth multi-harmonic ridge isoline profile
+          const ridgeA = Math.sin(u * Math.PI * 2.2 + i * 0.42 + t * 0.28) * (24 + i * 2.1);
+          const ridgeB = Math.cos(u * Math.PI * 4.1 - i * 0.35 + t * 0.19) * 11;
+          const peakLift = Math.exp(-Math.pow((u - (0.52 + (mx - 0.5) * 0.12)) / 0.26, 2)) * (-42 * (1 - ratio * 0.55));
+          const y = baseY + ridgeA + ridgeB + peakLift;
+          if (s === 0) ctx.moveTo(x + dxShift * 0.3, y);
+          else ctx.lineTo(x + dxShift * 0.3, y);
+        }
+
+        ctx.lineWidth = isIndex ? 1.15 : 0.75;
+        ctx.strokeStyle = isIndex
+          ? 'rgba(230, 122, 60, 0.13)'
+          : 'rgba(245, 244, 240, 0.065)';
+        ctx.stroke();
+      }
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('pointermove', (e) => {
+      targetMx = clamp(e.clientX / Math.max(1, window.innerWidth), 0, 1);
+      targetMy = clamp(e.clientY / Math.max(1, window.innerHeight), 0, 1);
+    }, { passive: true });
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        canvasInView = entries[0]?.isIntersecting ?? true;
+      }, { threshold: 0.01 });
+      obs.observe(heroCanvas);
+    }
+
+    if (reducedMotion.matches) {
+      drawAmbientContours(0);
+    } else {
+      const loop = () => {
+        if (canvasInView) {
+          phase += 0.012;
+          drawAmbientContours(phase);
+        }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
+  }
+
+  // ===========================================================================
+  // 2. FLOATING TOP BAR SCROLL PROGRESS, ACTIVE NAV & STUDIO DEPTH SCALE
+  // ===========================================================================
+  const navHeader = document.getElementById('nav-header');
+  const navProgress = document.getElementById('nav-progress');
+  const studioStage = document.getElementById('studio-stage');
+  const navLinks = document.querySelectorAll('[data-nav]');
+  const navSectionIds = ['studio', 'compare', 'features', 'download'];
+
+  let scrollRaf = 0;
+  function onScrollFrame() {
+    scrollRaf = 0;
+    const y = window.scrollY;
+    const vh = window.innerHeight;
+    const maxS = Math.max(1, document.documentElement.scrollHeight - vh);
+    const ratio = clamp(y / maxS, 0, 1);
+
+    if (navHeader) navHeader.classList.toggle('is-scrolled', y > 24);
+    if (navProgress) navProgress.style.transform = `scaleX(${ratio.toFixed(4)})`;
+
+    // Subtle Apple Keynote scale-in on studio stage as it enters viewport
+    if (studioStage && !reducedMotion.matches) {
+      const rect = studioStage.getBoundingClientRect();
+      const enterP = clamp(1 - (rect.top - vh * 0.14) / (vh * 0.72), 0, 1);
+      const scale = lerp(0.955, 1.0, enterP * (2 - enterP));
+      studioStage.style.transform = `scale(${scale.toFixed(4)})`;
+    }
+
+    // Active top nav pill tracking
+    let active = '';
+    const probe = y + vh * 0.35;
+    for (const id of navSectionIds) {
+      const el = document.getElementById(id);
+      if (el && el.offsetTop <= probe) active = id;
+    }
+    navLinks.forEach((a) => a.classList.toggle('is-active', a.dataset.nav === active));
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!scrollRaf) scrollRaf = requestAnimationFrame(onScrollFrame);
+  }, { passive: true });
+  onScrollFrame();
+
+  // ===========================================================================
+  // 3. STAGGERED BLUR-TO-SHARP SCROLL REVEALS & MOUSE SPECULAR CARD SHEEN
+  // ===========================================================================
+  const reveals = document.querySelectorAll('[data-reveal]');
+  if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+    reveals.forEach((el) => el.classList.add('is-in'));
+  } else {
+    const revObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            revObs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+    );
+    reveals.forEach((el) => revObs.observe(el));
+  }
+
+  document.querySelectorAll('[data-specular]').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+      card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+    }, { passive: true });
+  });
+
+  // ===========================================================================
+  // 4. REAL 武功山反穿.kml TRACK STUDIO (260 real points + smooth flight!)
+  // ===========================================================================
+  const track = window.TARN_TRACK_DATA || null;
+  const pts = track ? track.points : [];
+  const landmarks = track ? track.landmarks : [];
+  const totalDist = track ? track.distanceKm : 23.67;
+  const minEle = track ? track.minEleM : 565;
+  const maxEle = track ? track.maxEleM : 1919;
+
+  const refPathEl = document.getElementById('hero-ref-path');
+  const refCasingEl = document.getElementById('hero-ref-casing');
+  const walkedPathEl = document.getElementById('hero-walked-path');
+  const walkedCasingEl = document.getElementById('hero-walked-casing');
   const hikerHalo = document.getElementById('hero-hiker-halo');
   const hikerPuck = document.getElementById('hero-hiker-puck');
-  const eleLine = document.getElementById('ele-playhead');
+  const landmarksG = document.getElementById('hero-landmarks');
+  const endpointsG = document.getElementById('hero-endpoints');
+  const eleAreaPath = document.getElementById('ele-area-path');
+  const eleLinePath = document.getElementById('ele-line-path');
+  const elePlayhead = document.getElementById('ele-playhead');
   const eleDot = document.getElementById('ele-dot');
+  const eleBox = document.getElementById('ele-chart-box');
+  const seekRange = document.getElementById('route-seek');
   const seekSummary = document.getElementById('seek-summary');
   const playBtn = document.getElementById('btn-play-route');
   const resetBtn = document.getElementById('btn-reset-route');
+  const jumpChips = document.querySelectorAll('[data-jump-km]');
 
-  let playing = false;
-  let rafId = 0;
-  let lastTs = 0;
-  let progressPct = 56;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  function sampleRoute(pct) {
-    const targetD = (Math.max(0, Math.min(100, pct)) / 100) * totalDist;
-    let idx = 0;
-    while (idx < routePts.length - 2 && routePts[idx + 1].dist < targetD) {
-      idx++;
-    }
-    const a = routePts[idx];
-    const b = routePts[idx + 1];
-    const span = Math.max(0.0001, b.dist - a.dist);
-    const t = Math.max(0, Math.min(1, (targetD - a.dist) / span));
-    return {
-      idx,
-      dist: targetD,
-      ele: a.ele + (b.ele - a.ele) * t,
-      grade: a.grade + (b.grade - a.grade) * t,
-      x: a.x + (b.x - a.x) * t,
-      y: a.y + (b.y - a.y) * t,
-      label: t < 0.55 ? a.label : b.label,
-    };
+  function buildSvgPath(list) {
+    if (!list.length) return '';
+    let d = `M ${list[0].x} ${list[0].y}`;
+    for (let i = 1; i < list.length; i++) d += ` L ${list[i].x} ${list[i].y}`;
+    return d;
   }
 
-  function renderPlayhead(pct) {
-    progressPct = Math.max(0, Math.min(100, pct));
-    const s = sampleRoute(progressPct);
-
-    const segs = [`M ${routePts[0].x} ${routePts[0].y}`];
-    for (let i = 1; i <= s.idx; i++) {
-      segs.push(`L ${routePts[i].x} ${routePts[i].y}`);
+  function indexForKm(km) {
+    let bestIdx = 0, bestDiff = Infinity;
+    for (let i = 0; i < pts.length; i++) {
+      const diff = Math.abs(pts[i].d - km);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
+      }
     }
-    segs.push(`L ${s.x.toFixed(1)} ${s.y.toFixed(1)}`);
-    const dStr = segs.join(' ');
-    if (walkedPath) walkedPath.setAttribute('d', dStr);
-    if (walkedCasing) walkedCasing.setAttribute('d', dStr);
+    return bestIdx;
+  }
+
+  function nearestLandmark(distKm) {
+    if (!landmarks.length) return '武功山脊线';
+    let best = landmarks[0], bestDiff = Infinity;
+    for (const lm of landmarks) {
+      const diff = Math.abs(lm.d - distKm);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        best = lm;
+      }
+    }
+    return bestDiff <= 1.25 ? best.name : `武功山脊线（近${best.name}）`;
+  }
+
+  let currentIdx = 132;
+  let playing = false;
+  let rafPlay = 0;
+  let rafFlight = 0;
+  let floatIdx = 132;
+  let lastPlayTs = 0;
+
+  if (pts.length >= 2) {
+    const fullD = buildSvgPath(pts);
+    ['hero-ref-path', 'hero-ref-casing', 'compare-route-path', 'compare-route-casing', 'jcard-track-casing', 'jcard-track-path', 'jcard-sat-path'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute('d', fullD);
+    });
+
+    const eleSpan = Math.max(100, maxEle - minEle);
+    const eleSegs = pts.map((p, i) => {
+      const ex = 4 + (i / (pts.length - 1)) * 352;
+      const ey = 61 - ((p.e - minEle) / eleSpan) * 51;
+      return `${i === 0 ? 'M' : 'L'} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    });
+    const lineD = eleSegs.join(' ');
+    if (eleLinePath) eleLinePath.setAttribute('d', lineD);
+    if (eleAreaPath) eleAreaPath.setAttribute('d', `${lineD} L 356 65 L 4 65 Z`);
+
+    currentIdx = indexForKm(12.08);
+    floatIdx = currentIdx;
+    if (seekRange) {
+      seekRange.max = String(pts.length - 1);
+      seekRange.value = String(currentIdx);
+    }
+
+    if (landmarksG) {
+      const ns = 'http://www.w3.org/2000/svg';
+      landmarks.forEach((lm, idx) => {
+        if (idx === 0 || idx === landmarks.length - 1) return;
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', String(lm.x));
+        c.setAttribute('cy', String(lm.y));
+        c.setAttribute('r', lm.name === '武功山金顶' ? '7.5' : '5');
+        c.setAttribute('fill', lm.name === '武功山金顶' ? '#e67a3c' : '#1f6e99');
+        c.setAttribute('stroke', '#ffffff');
+        c.setAttribute('stroke-width', '2.2');
+        landmarksG.appendChild(c);
+      });
+    }
+
+    if (endpointsG) {
+      const sPt = pts[0];
+      const ePt = pts[pts.length - 1];
+      endpointsG.innerHTML = `
+        <circle cx="${sPt.x}" cy="${sPt.y}" r="16" fill="#245e46" stroke="#ffffff" stroke-width="3" />
+        <text x="${sPt.x}" y="${sPt.y + 5}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">起</text>
+        <circle cx="${ePt.x}" cy="${ePt.y}" r="16" fill="#285a80" stroke="#ffffff" stroke-width="3" />
+        <text x="${ePt.x}" y="${ePt.y + 5}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">终</text>
+      `;
+    }
+
+    if (track && track.offRouteZoom && track.offRouteZoom.points.length >= 2) {
+      const zp = track.offRouteZoom.points;
+      const zd = zp.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt[0]} ${pt[1]}`).join(' ');
+      ['offroute-corridor', 'offroute-trail-casing', 'offroute-trail'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('d', zd);
+      });
+    }
+  }
+
+  function renderTrackAt(rawIdx) {
+    if (!pts.length) return;
+    const idx = clamp(Math.round(rawIdx), 0, pts.length - 1);
+    currentIdx = idx;
+    const p = pts[idx];
+
+    let wd = `M ${pts[0].x} ${pts[0].y}`;
+    for (let i = 1; i <= idx; i++) wd += ` L ${pts[i].x} ${pts[i].y}`;
+    if (walkedPathEl) walkedPathEl.setAttribute('d', wd);
+    if (walkedCasingEl) walkedCasingEl.setAttribute('d', wd);
     if (hikerHalo) {
-      hikerHalo.setAttribute('cx', s.x.toFixed(1));
-      hikerHalo.setAttribute('cy', s.y.toFixed(1));
+      hikerHalo.setAttribute('cx', String(p.x));
+      hikerHalo.setAttribute('cy', String(p.y));
     }
     if (hikerPuck) {
-      hikerPuck.setAttribute('cx', s.x.toFixed(1));
-      hikerPuck.setAttribute('cy', s.y.toFixed(1));
+      hikerPuck.setAttribute('cx', String(p.x));
+      hikerPuck.setAttribute('cy', String(p.y));
     }
 
-    const ex = (progressPct / 100) * 352 + 4;
-    const ey = 50 - ((s.ele - 1380) / (1960 - 1380)) * 41;
-    if (eleLine) {
-      eleLine.setAttribute('x1', ex.toFixed(1));
-      eleLine.setAttribute('x2', ex.toFixed(1));
+    const eleSpan = Math.max(100, maxEle - minEle);
+    const ex = 4 + (idx / Math.max(1, pts.length - 1)) * 352;
+    const ey = 61 - ((p.e - minEle) / eleSpan) * 51;
+    if (elePlayhead) {
+      elePlayhead.setAttribute('x1', ex.toFixed(1));
+      elePlayhead.setAttribute('x2', ex.toFixed(1));
     }
     if (eleDot) {
       eleDot.setAttribute('cx', ex.toFixed(1));
@@ -90,98 +323,141 @@
     }
 
     if (seekSummary) {
-      const sign = s.grade >= 0 ? '+' : '';
-      seekSummary.innerHTML = `<strong>${s.label}</strong> · 里程 ${s.dist.toFixed(2)} / ${totalDist.toFixed(2)} km · 海拔 ${Math.round(s.ele)} m · 坡度 ${sign}${s.grade.toFixed(1)}%`;
+      const sign = p.g >= 0 ? '+' : '';
+      seekSummary.innerHTML = `<strong>${nearestLandmark(p.d)}</strong> · ${p.d.toFixed(2)} / ${totalDist.toFixed(2)} km · ${p.e} m · 坡度 ${sign}${p.g.toFixed(1)}%`;
     }
-    if (seekRange && Number(seekRange.value) !== Math.round(progressPct)) {
-      seekRange.value = String(Math.round(progressPct));
+    if (seekRange && Number(seekRange.value) !== idx) {
+      seekRange.value = String(idx);
     }
+
+    jumpChips.forEach((chip) => {
+      const targetKm = Number(chip.dataset.jumpKm);
+      chip.setAttribute('aria-pressed', String(Math.abs(p.d - targetKm) < 0.75));
+    });
   }
 
-  function stopPlayback() {
+  function stopMotion() {
     playing = false;
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = 0;
+    if (rafPlay) cancelAnimationFrame(rafPlay);
+    if (rafFlight) cancelAnimationFrame(rafFlight);
+    rafPlay = 0;
+    rafFlight = 0;
     if (playBtn) {
-      playBtn.textContent = '播放轨迹';
+      playBtn.textContent = '漫游轨迹';
       playBtn.setAttribute('aria-pressed', 'false');
     }
   }
 
-  function tick(ts) {
-    if (!playing) return;
-    if (!lastTs) lastTs = ts;
-    const dt = Math.min(80, ts - lastTs);
-    lastTs = ts;
-    progressPct += (dt / 1000) * 9.5;
-    if (progressPct >= 100) {
-      renderPlayhead(100);
-      stopPlayback();
+  // Smooth eased trajectory flight between landmarks!
+  function flyToIndex(targetIdx) {
+    stopMotion();
+    if (reducedMotion.matches) {
+      floatIdx = targetIdx;
+      renderTrackAt(targetIdx);
       return;
     }
-    renderPlayhead(progressPct);
-    rafId = requestAnimationFrame(tick);
+    const startIdx = floatIdx;
+    const startTime = performance.now();
+    const dur = clamp(Math.abs(targetIdx - startIdx) * 6, 360, 880);
+    const step = (now) => {
+      const t = clamp((now - startTime) / dur, 0, 1);
+      const ease = 1 - Math.pow(1 - t, 3);
+      floatIdx = lerp(startIdx, targetIdx, ease);
+      renderTrackAt(floatIdx);
+      if (t < 1) rafFlight = requestAnimationFrame(step);
+      else rafFlight = 0;
+    };
+    rafFlight = requestAnimationFrame(step);
+  }
+
+  function tickPlay(ts) {
+    if (!playing) return;
+    if (!lastPlayTs) lastPlayTs = ts;
+    const dt = Math.min(80, ts - lastPlayTs);
+    lastPlayTs = ts;
+    floatIdx += (dt / 1000) * 26;
+    if (floatIdx >= pts.length - 1) {
+      renderTrackAt(pts.length - 1);
+      stopMotion();
+      return;
+    }
+    renderTrackAt(floatIdx);
+    rafPlay = requestAnimationFrame(tickPlay);
   }
 
   if (seekRange) {
     seekRange.addEventListener('input', () => {
-      if (playing) stopPlayback();
-      renderPlayhead(Number(seekRange.value));
+      stopMotion();
+      floatIdx = Number(seekRange.value);
+      renderTrackAt(floatIdx);
+    });
+  }
+
+  // Direct touch/pointer scrubbing right on the elevation SVG box!
+  if (eleBox) {
+    let scrubbingEle = false;
+    const scrubEleFromEvent = (e) => {
+      const rect = eleBox.getBoundingClientRect();
+      const frac = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+      stopMotion();
+      floatIdx = frac * (pts.length - 1);
+      renderTrackAt(floatIdx);
+    };
+    eleBox.addEventListener('pointerdown', (e) => {
+      scrubbingEle = true;
+      eleBox.setPointerCapture(e.pointerId);
+      scrubEleFromEvent(e);
+    });
+    eleBox.addEventListener('pointermove', (e) => {
+      if (scrubbingEle) scrubEleFromEvent(e);
+    });
+    eleBox.addEventListener('pointerup', (e) => {
+      scrubbingEle = false;
+      try { eleBox.releasePointerCapture(e.pointerId); } catch (_) {}
     });
   }
 
   if (playBtn) {
     playBtn.addEventListener('click', () => {
       if (playing) {
-        stopPlayback();
+        stopMotion();
         return;
       }
       if (reducedMotion.matches) {
-        renderPlayhead(progressPct >= 99 ? 0 : 100);
+        renderTrackAt(currentIdx >= pts.length - 2 ? 0 : pts.length - 1);
         return;
       }
-      if (progressPct >= 99) progressPct = 0;
+      stopMotion();
+      if (currentIdx >= pts.length - 2) floatIdx = 0;
+      else floatIdx = currentIdx;
       playing = true;
-      lastTs = 0;
-      playBtn.textContent = '暂停演示';
+      lastPlayTs = 0;
+      playBtn.textContent = '暂停漫游';
       playBtn.setAttribute('aria-pressed', 'true');
-      rafId = requestAnimationFrame(tick);
+      rafPlay = requestAnimationFrame(tickPlay);
     });
   }
 
   if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
-      stopPlayback();
-      renderPlayhead(56);
-    });
+    resetBtn.addEventListener('click', () => flyToIndex(indexForKm(12.08)));
   }
 
-  renderPlayhead(56);
+  jumpChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      flyToIndex(indexForKm(Number(chip.dataset.jumpKm)));
+    });
+  });
 
-  // ---------------------------------------------------------------------------
-  // 2. Live Workspace Map Layer, Contour Tier & Opacity Inspector
-  // ---------------------------------------------------------------------------
+  renderTrackAt(currentIdx);
+
+  // ===========================================================================
+  // 5. HD MAP LAYER SWITCHER, GLIDER PILL & REAL DEM CONTOUR/HILLSHADE SLIDERS
+  // ===========================================================================
   const layerConfigs = {
-    topo_light: {
-      img: 'assets/thumb_topo_light.png',
-      short: '档案暖纸',
-      contourColor: '#6f4e28',
-    },
-    topo_dark: {
-      img: 'assets/thumb_topo_dark.png',
-      short: '曜石夜行',
-      contourColor: '#d8b78c',
-    },
-    satellite: {
-      img: 'assets/thumb_satellite.png',
-      short: '卫星影像',
-      contourColor: '#f3ead8',
-    },
-    minimal: {
-      img: 'assets/thumb_minimal_dark.png',
-      short: '极简省电',
-      contourColor: '#9096a0',
-    },
+    topo_light: { img: 'assets/wugongshan_topo_light.jpg', short: '档案暖纸', ink: '#5b3c1c' },
+    topo_dark: { img: 'assets/wugongshan_topo_dark.jpg', short: '曜石夜行', ink: '#e4c79c' },
+    satellite: { img: 'assets/wugongshan_satellite.jpg', short: '卫星影像', ink: '#ffffff' },
+    minimal: { img: 'assets/wugongshan_minimal.jpg', short: '极简省电', ink: '#9aa4b2' },
   };
 
   let wbLayer = 'topo_light';
@@ -191,18 +467,17 @@
   let wbOfflineOnly = false;
 
   const wbImg = document.getElementById('wb-bg-img');
-  const wbShade = document.getElementById('wb-hillshade');
+  const wbShadeImg = document.getElementById('wb-hillshade');
+  const wbContourLayer = document.getElementById('wb-contours-layer');
   const wbMetaReadout = document.getElementById('wb-meta-readout');
   const wbStatusMode = document.getElementById('wb-status-mode');
-  const wbContourMajor = document.getElementById('wb-contours-major');
-  const wbContourMid = document.getElementById('wb-contours-mid');
-  const wbContourFine = document.getElementById('wb-contours-fine');
   const wbOpRange = document.getElementById('wb-contour-op');
   const wbOpVal = document.getElementById('wb-contour-op-val');
   const wbHsRange = document.getElementById('wb-hillshade-op');
   const wbHsVal = document.getElementById('wb-hillshade-op-val');
   const wbOfflineCheck = document.getElementById('wb-offline-only');
   const wbResetBtn = document.getElementById('wb-reset-btn');
+  const intervalGlider = document.getElementById('interval-glider');
   const layerBtns = document.querySelectorAll('[data-wb-layer]');
   const intervalBtns = document.querySelectorAll('[data-wb-interval]');
 
@@ -210,26 +485,21 @@
     const activeKey = wbOfflineOnly && wbLayer === 'satellite' ? 'topo_light' : wbLayer;
     const cfg = layerConfigs[activeKey] || layerConfigs.topo_light;
 
-    if (wbImg) {
+    if (wbImg && !wbImg.src.endsWith(cfg.img)) {
       wbImg.src = cfg.img;
-      wbImg.alt = `${cfg.short}底图预览`;
+      wbImg.alt = `武功山反穿 ${cfg.short} 高清底图`;
     }
-    if (wbShade) {
-      wbShade.style.opacity = String((wbHillshade / 100) * 0.82);
+    if (wbShadeImg) {
+      const shadeScale = activeKey === 'minimal' ? 0.35 : activeKey === 'satellite' ? 0.55 : 1.0;
+      wbShadeImg.style.opacity = ((wbHillshade / 100) * shadeScale).toFixed(3);
     }
-
-    const op = wbContourOp / 100;
-    if (wbContourMajor) {
-      wbContourMajor.setAttribute('stroke', cfg.contourColor);
-      wbContourMajor.style.opacity = String(Math.min(1, op * 1.15));
-    }
-    if (wbContourMid) {
-      wbContourMid.setAttribute('stroke', cfg.contourColor);
-      wbContourMid.style.opacity = wbInterval <= 50 ? String(op * 0.78) : '0';
-    }
-    if (wbContourFine) {
-      wbContourFine.setAttribute('stroke', cfg.contourColor);
-      wbContourFine.style.opacity = wbInterval <= 25 ? String(op * 0.58) : '0';
+    if (wbContourLayer) {
+      const maskUrl = `url("assets/wugongshan_contours_${wbInterval}.webp")`;
+      wbContourLayer.style.webkitMaskImage = maskUrl;
+      wbContourLayer.style.maskImage = maskUrl;
+      wbContourLayer.style.backgroundColor = cfg.ink;
+      const visOp = wbContourOp <= 0 ? 0 : clamp((wbContourOp / 100) * 1.15, 0, 1);
+      wbContourLayer.style.opacity = visOp.toFixed(3);
     }
 
     if (wbMetaReadout) {
@@ -248,6 +518,12 @@
       btn.setAttribute('aria-pressed', String(k === activeKey));
       btn.disabled = wbOfflineOnly && k === 'satellite';
     });
+
+    const idxMap = { 25: 0, 50: 1, 100: 2 };
+    const activeIdx = idxMap[wbInterval] ?? 1;
+    if (intervalGlider) {
+      intervalGlider.style.transform = `translateX(${activeIdx * 100}%)`;
+    }
     intervalBtns.forEach((btn) => {
       const m = Number(btn.getAttribute('data-wb-interval'));
       btn.setAttribute('aria-pressed', String(m === wbInterval));
@@ -302,32 +578,94 @@
 
   renderWorkbench();
 
-  // ---------------------------------------------------------------------------
-  // 3. Off-Route Hysteresis Inspector (Section 03 · Panel A)
-  // ---------------------------------------------------------------------------
+  // ===========================================================================
+  // 6. INTERACTIVE SATELLITE ↔ TOPOGRAPHIC SPLIT-CURTAIN LENS
+  // ===========================================================================
+  const compareStage = document.getElementById('compare-stage');
+  const compareKnob = document.getElementById('compare-knob');
+  if (compareStage && compareKnob) {
+    let splitPct = 52;
+    let draggingCompare = false;
+
+    function setSplit(pct) {
+      splitPct = clamp(pct, 8, 92);
+      compareStage.style.setProperty('--split', `${splitPct.toFixed(2)}%`);
+      compareKnob.setAttribute('aria-valuenow', String(Math.round(splitPct)));
+    }
+
+    function updateFromPointer(clientX) {
+      const rect = compareStage.getBoundingClientRect();
+      setSplit(((clientX - rect.left) / Math.max(1, rect.width)) * 100);
+    }
+
+    compareStage.addEventListener('pointerdown', (e) => {
+      draggingCompare = true;
+      compareStage.classList.add('is-dragging');
+      compareStage.setPointerCapture(e.pointerId);
+      updateFromPointer(e.clientX);
+    });
+    compareStage.addEventListener('pointermove', (e) => {
+      if (draggingCompare) updateFromPointer(e.clientX);
+    });
+    compareStage.addEventListener('pointerup', (e) => {
+      draggingCompare = false;
+      compareStage.classList.remove('is-dragging');
+      try { compareStage.releasePointerCapture(e.pointerId); } catch (_) {}
+    });
+    compareKnob.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); setSplit(splitPct - 4); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); setSplit(splitPct + 4); }
+    });
+
+    // Subtle one-time tactile demo sweep when first scrolled into view
+    if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+      let swept = false;
+      const cObs = new IntersectionObserver((entries) => {
+        if (!swept && entries[0]?.isIntersecting) {
+          swept = true;
+          cObs.disconnect();
+          const t0 = performance.now();
+          const sweep = (now) => {
+            if (draggingCompare) return;
+            const p = clamp((now - t0) / 1400, 0, 1);
+            const offset = Math.sin(p * Math.PI * 2) * 11 * (1 - p);
+            setSplit(52 + offset);
+            if (p < 1) requestAnimationFrame(sweep);
+            else setSplit(52);
+          };
+          requestAnimationFrame(sweep);
+        }
+      }, { threshold: 0.4 });
+      cObs.observe(compareStage);
+    }
+  }
+
+  // ===========================================================================
+  // 7. OFF-ROUTE INSPECTOR, 山记 COVER CROSS-FADE & HEATMAP WAVE REVEAL
+  // ===========================================================================
   const offRouteStates = {
     deviated: {
       safe: false,
       title: '偏离参考轨迹 74 m',
       sub: '向 274° 方向返回主步道 · 息屏时震动提醒',
-      dotX: 432,
-      dotY: 162,
+      dotX: 636,
+      dotY: 302,
       showReturn: true,
     },
     far: {
       safe: false,
       title: '偏离参考轨迹 1.24 km',
       sub: '超过 1000 m 自动换算 km · 点击弹窗居中定位参考轨迹',
-      dotX: 544,
-      dotY: 224,
+      dotX: 774,
+      dotY: 288,
       showReturn: true,
     },
     onroute: {
       safe: true,
       title: '已回到主步道 · 循迹正常',
-      sub: '距绝望坡垭口 0.42 km · 累计爬升 +518 m',
-      dotX: 312,
-      dotY: 158,
+      sub: '距观音宕营地 1.18 km · 累计爬升 +1,526 m',
+      dotX: 504.5,
+      dotY: 310.7,
       showReturn: false,
     },
   };
@@ -348,34 +686,61 @@
     if (orDot) {
       orDot.setAttribute('cx', String(st.dotX));
       orDot.setAttribute('cy', String(st.dotY));
-      orDot.setAttribute('fill', st.safe ? '#3dbb85' : '#f28c38');
+      orDot.setAttribute('fill', st.safe ? '#3dbb85' : '#e67a3c');
     }
     if (orHalo) {
       orHalo.setAttribute('cx', String(st.dotX));
       orHalo.setAttribute('cy', String(st.dotY));
-      orHalo.setAttribute('fill', st.safe ? 'rgba(61,187,133,0.24)' : 'rgba(242,140,56,0.24)');
+      orHalo.setAttribute('fill', st.safe ? 'rgba(61,187,133,0.3)' : 'rgba(230,122,60,0.3)');
     }
     if (orLine) {
       orLine.setAttribute('x1', String(st.dotX));
       orLine.setAttribute('y1', String(st.dotY));
       orLine.style.opacity = st.showReturn ? '1' : '0';
     }
-    orBtns.forEach((b) => {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-offroute-state') === key));
-    });
+    orBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.offrouteState === key)));
   }
 
   orBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setOffRouteState(btn.dataset.offrouteState || 'deviated'));
+  });
+  setOffRouteState('deviated');
+
+  // Interactive Offline Corridor Width Toggle (1 / 2 / 5 km)
+  const corridorConfigs = {
+    1: { width: 22, label: '沿轨迹 ±1 km 走廊缓冲', size: '预计 18.4 MB · z11–z16' },
+    2: { width: 40, label: '沿轨迹 ±2 km 走廊缓冲', size: '预计 36.2 MB · z11–z16' },
+    5: { width: 64, label: '沿轨迹 ±5 km 走廊缓冲', size: '预计 78.5 MB · z11–z16' },
+  };
+  const corridorBand = document.getElementById('corridor-band');
+  const corridorLabel = document.getElementById('corridor-label');
+  const corridorSize = document.getElementById('corridor-size');
+  const corridorBtns = document.querySelectorAll('[data-corridor]');
+  corridorBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      setOffRouteState(btn.getAttribute('data-offroute-state') || 'deviated');
+      const km = Number(btn.dataset.corridor) || 2;
+      const cfg = corridorConfigs[km] || corridorConfigs[2];
+      if (corridorBand) corridorBand.setAttribute('stroke-width', String(cfg.width));
+      if (corridorLabel) corridorLabel.textContent = cfg.label;
+      if (corridorSize) corridorSize.textContent = cfg.size;
+      corridorBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     });
   });
 
-  setOffRouteState('deviated');
+  // 山记 Cover Switcher (smooth scale + cross-fade)
+  const jTopo = document.getElementById('jcover-topo');
+  const jSat = document.getElementById('jcover-sat');
+  const jBtns = document.querySelectorAll('[data-jcover]');
+  jBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.jcover;
+      if (jTopo) jTopo.classList.toggle('is-hidden', mode !== 'topo');
+      if (jSat) jSat.classList.toggle('is-hidden', mode !== 'sat');
+      jBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    });
+  });
 
-  // ---------------------------------------------------------------------------
-  // 4. 26-Week Activity Heatmap (Section 03 · Panel C — Sample Data)
-  // ---------------------------------------------------------------------------
+  // 26-Week Heatmap with Staggered Diagonal Cascade Reveal
   const heatmapEl = document.getElementById('heatmap-grid');
   const heatmapDetail = document.getElementById('heatmap-detail');
   if (heatmapEl) {
@@ -391,25 +756,27 @@
       145: { date: '2026-11-21', dist: '15.2 km', asc: '+740 m', level: 3 },
       159: { date: '2026-12-05', dist: '11.8 km', asc: '+842 m', level: 3 },
       166: { date: '2026-12-12', dist: '6.4 km', asc: '+310 m', level: 1 },
-      173: { date: '2026-12-19', dist: '19.5 km', asc: '+1120 m', level: 4 },
+      173: { date: '2026-12-19', dist: '23.67 km', asc: '+2279 m（武功山反穿）', level: 4 },
     };
 
     const frag = document.createDocumentFragment();
     let selectedCell = null;
-
     for (let i = 0; i < 182; i++) {
+      const col = Math.floor(i / 7);
+      const row = i % 7;
       const info = sampleHikes[i];
       const cell = document.createElement('span');
       cell.className = 'heat-cell';
       cell.dataset.level = info ? String(info.level) : '0';
       cell.dataset.idx = String(i);
+      cell.style.transitionDelay = `${(col * 14 + row * 12)}ms`;
       cell.addEventListener('mouseenter', () => {
         if (selectedCell) selectedCell.classList.remove('is-selected');
         selectedCell = cell;
         cell.classList.add('is-selected');
         if (heatmapDetail) {
           heatmapDetail.textContent = info
-            ? `${info.date} · ${info.dist} · 爬升 ${info.asc}（示例）`
+            ? `${info.date} · ${info.dist} · 爬升 ${info.asc}`
             : '当日无徒步记录（示例）';
         }
       });
@@ -421,10 +788,22 @@
     }
     heatmapEl.appendChild(frag);
 
+    if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+      heatmapEl.classList.add('is-visible');
+    } else {
+      const hObs = new IntersectionObserver((entries) => {
+        if (entries[0]?.isIntersecting) {
+          heatmapEl.classList.add('is-visible');
+          hObs.disconnect();
+        }
+      }, { threshold: 0.2 });
+      hObs.observe(heatmapEl);
+    }
+
     const pickBtns = document.querySelectorAll('[data-heat-pick]');
     pickBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const idx = Number(btn.getAttribute('data-heat-pick'));
+        const idx = Number(btn.dataset.heatPick);
         const info = sampleHikes[idx];
         const cell = heatmapEl.querySelector(`[data-idx="${idx}"]`);
         if (selectedCell) selectedCell.classList.remove('is-selected');
@@ -433,84 +812,47 @@
           cell.classList.add('is-selected');
         }
         if (heatmapDetail && info) {
-          heatmapDetail.textContent = `${info.date} · ${info.dist} · 爬升 ${info.asc}（示例）`;
+          heatmapDetail.textContent = `${info.date} · ${info.dist} · 爬升 ${info.asc}`;
         }
         pickBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       });
     });
   }
 
-  // ---------------------------------------------------------------------------
-  // 5. Right-Edge Scroll Rail Progress & Section Highlight
-  // ---------------------------------------------------------------------------
-  const railPct = document.getElementById('rail-pct');
-  const railFill = document.getElementById('rail-fill');
-  const railLinks = document.querySelectorAll('[data-rail-sec]');
-  const sectionIds = ['top', 'highlights', 'gallery', 'download'];
-
-  function updateScrollRail() {
-    const doc = document.documentElement;
-    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-    const pct = Math.max(0, Math.min(100, Math.round((window.scrollY / maxScroll) * 100)));
-    if (railPct) railPct.textContent = `${String(pct).padStart(3, '0')}%`;
-    if (railFill) railFill.style.height = `${pct}%`;
-
-    let activeId = 'top';
-    const probe = window.scrollY + window.innerHeight * 0.35;
-    for (const id of sectionIds) {
-      const el = document.getElementById(id);
-      if (el && el.offsetTop <= probe) activeId = id;
-    }
-    railLinks.forEach((a) => {
-      a.classList.toggle('is-active', a.getAttribute('data-rail-sec') === activeId);
-    });
-  }
-
-  window.addEventListener('scroll', updateScrollRail, { passive: true });
-  window.addEventListener('resize', updateScrollRail);
-  updateScrollRail();
-
-  // ---------------------------------------------------------------------------
-  // 6. Dynamic Sync from release.json + One-Click SHA-256 Copy
-  // ---------------------------------------------------------------------------
+  // ===========================================================================
+  // 8. DYNAMIC SYNC FROM release.json + ONE-CLICK SHA-256 COPY
+  // ===========================================================================
   function applyReleaseMetadata(meta) {
     if (!meta || typeof meta !== 'object') return;
     document.querySelectorAll('[data-release-download]').forEach((a) => {
       if (meta.downloadUrl) a.setAttribute('href', meta.downloadUrl);
       if (a.dataset.releaseLabel === 'short' && meta.tag) {
-        a.textContent = a.classList.contains('topbar-cta') ? `下载 ${meta.tag}` : `下载 ${meta.tag}`;
+        a.textContent = `下载 ${meta.tag}`;
       } else if (meta.tag) {
         a.textContent = `下载 Android 安装包 (${meta.tag})`;
       }
     });
 
-    const textMap = {
-      'topbar-ver': meta.tag || '',
-      'hero-meta': `${(meta.platform || 'ANDROID 7.0+ · ARM64-V8A').toUpperCase()} · ${meta.apkSizeMb || '42.5 MB'} · ${(meta.tag || 'V0.1.0').toUpperCase()} · 覆盖安装保留本地数据`,
-      'rel-date': meta.releasedAt || '',
-      'rel-vc': meta.versionCode ? `VC ${meta.versionCode}` : '',
+    const map = {
+      'nav-ver': meta.tag || '',
+      'hero-footnote': `${meta.platform || 'Android 7.0+ (arm64-v8a)'} · ${meta.apkSizeMb || '42.5 MB'} · 覆盖安装保留本地数据`,
+      'rel-ver-line': `当前版本 ${meta.tag || ''} · 更新于 ${meta.releasedAt || ''}`,
       'rel-filename': meta.apkFileName || '',
       'rel-platform': meta.platform || '',
-      'rel-size': meta.apkSizeMb || '',
+      'rel-size-vc': `${meta.apkSizeMb || ''} · versionCode ${meta.versionCode || ''}`,
       'rel-sha': meta.sha256 || '',
     };
-    Object.entries(textMap).forEach(([id, val]) => {
+    Object.entries(map).forEach(([id, val]) => {
       const el = document.getElementById(id);
       if (el && val) el.textContent = val;
     });
 
-    const verHead = document.getElementById('rel-version-heading');
-    if (verHead && meta.tag) {
-      verHead.innerHTML = `版本 <span class="hl">${meta.tag}</span>。`;
-    }
-
-    const linkMap = {
-      'hero-rel-link': meta.releaseUrl,
+    const links = {
       'rel-sums-link': meta.checksumsUrl,
       'rel-page-link': meta.releaseUrl,
       'rel-issues-link': meta.issuesUrl,
     };
-    Object.entries(linkMap).forEach(([id, href]) => {
+    Object.entries(links).forEach(([id, href]) => {
       const el = document.getElementById(id);
       if (el && href) el.setAttribute('href', href);
     });
@@ -544,7 +886,7 @@
         navigator.clipboard
           .writeText(sha)
           .then(() => {
-            copyBtn.textContent = '已复制';
+            copyBtn.textContent = '✓ 已复制';
             setTimeout(() => {
               copyBtn.textContent = '复制校验码';
             }, 1800);
