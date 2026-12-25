@@ -11,9 +11,9 @@
 
 | 项目 | 说明 |
 | --- | --- |
-| 版本 | `v0.1.0`（`versionCode: 2006` · `2026-12-26`） |
+| 版本 | `v0.1.0`（`versionCode: 2007` · `2026-12-26`） |
 | 适用设备 | Android 7.0+ 64 位设备（`arm64-v8a`） |
-| 安装包 | `tarn-v0.1.0-android-arm64-v8a.apk`（`42.7 MB`） |
-| SHA-256 | `8365b2e1900845e03bdaba4915f5d2978dda29eca976abd2b01e4525301150c6` |
+| 安装包 | `tarn-v0.1.0-android-arm64-v8a.apk`（`42.8 MB`） |
+| SHA-256 | `fb04674a41b2c1e4e69c2ed0e647986e2ed934df0ce1b09d0616b0f1aba02bd7` |
 
 > 覆盖安装沿用同一包名（`com.ljiaooo.tarn`）与签名证书，升级自动保留此前下载的离线地图、导入路线、山记记录与留影照片。
