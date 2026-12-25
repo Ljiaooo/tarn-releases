@@ -1,0 +1,129 @@
+name: Deploy Tarn Download Page
+
+on:
+  push:
+    branches: ["main"]
+  release:
+    types: [published, edited, released]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout site repository
+        uses: actions/checkout@v4
+
+      - name: Sync latest GitHub Release metadata into site artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          node - <<'EOF'
+          const fs = require('fs');
+          const path = require('path');
+
+          async function main() {
+            const outDir = path.resolve('_site');
+            fs.rmSync(outDir, { recursive: true, force: true });
+            fs.mkdirSync(outDir, { recursive: true });
+
+            const skip = new Set(['.git', '.github', '_site', 'README.md']);
+            for (const entry of fs.readdirSync('.', { withFileTypes: true })) {
+              if (skip.has(entry.name)) continue;
+              fs.cpSync(entry.name, path.join(outDir, entry.name), { recursive: true });
+            }
+
+            const releaseJsonPath = path.join(outDir, 'release.json');
+            let meta = {};
+            if (fs.existsSync(releaseJsonPath)) {
+              meta = JSON.parse(fs.readFileSync(releaseJsonPath, 'utf8'));
+            }
+
+            const repo = process.env.GITHUB_REPOSITORY;
+            const headers = {
+              'Accept': 'application/vnd.github+json',
+              'User-Agent': 'tarn-pages-sync',
+            };
+            if (process.env.GH_TOKEN) {
+              headers['Authorization'] = `Bearer ${process.env.GH_TOKEN}`;
+            }
+
+            const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers });
+            if (res.ok) {
+              const rel = await res.json();
+              const assets = Array.isArray(rel.assets) ? rel.assets : [];
+              const apk = assets.find((a) => a.name && a.name.endsWith('.apk'));
+              const sums = assets.find((a) => a.name === 'SHA256SUMS.txt');
+
+              if (rel.tag_name) {
+                meta.tag = rel.tag_name;
+                meta.version = rel.tag_name.replace(/^v/, '');
+              }
+              if (rel.published_at) {
+                meta.releasedAt = String(rel.published_at).slice(0, 10);
+              }
+              if (rel.html_url) {
+                meta.releaseUrl = rel.html_url;
+              }
+              meta.issuesUrl = `https://github.com/${repo}/issues`;
+
+              if (apk) {
+                meta.apkFileName = apk.name;
+                meta.apkSizeBytes = apk.size;
+                meta.apkSizeMb = `${(apk.size / (1024 * 1024)).toFixed(1)} MB`;
+                meta.downloadUrl = apk.browser_download_url;
+                meta.latestDownloadUrl = `https://github.com/${repo}/releases/latest/download/${apk.name}`;
+              }
+
+              if (sums && sums.browser_download_url) {
+                meta.checksumsUrl = sums.browser_download_url;
+                const sRes = await fetch(sums.browser_download_url, { headers });
+                if (sRes.ok) {
+                  const text = await sRes.text();
+                  const match = text.match(/([0-9a-fA-F]{64})/);
+                  if (match) meta.sha256 = match[1].toLowerCase();
+                }
+              }
+
+              if (typeof rel.body === 'string') {
+                const vcMatch = rel.body.match(/versionCode[:：\s`]*(\d+)/i);
+                if (vcMatch) meta.versionCode = Number(vcMatch[1]);
+              }
+
+              fs.writeFileSync(releaseJsonPath, JSON.stringify(meta, null, 2) + '\n', 'utf8');
+              console.log('Synced release.json from live GitHub Release:', meta.tag, meta.apkSizeMb, meta.sha256);
+            } else {
+              console.log('No live latest release found yet (HTTP ' + res.status + '); keeping repository release.json.');
+            }
+          }
+
+          main().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

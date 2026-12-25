@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="peak">
+      <rect width="1024" height="1024" fill="#000"/>
+      <path d="M 209 763.8 L 490 261 L 815 763.8 Z" fill="#fff" stroke="#fff" stroke-width="64" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="#FFFFFF"/>
+  <g mask="url(#peak)">
+    <rect width="1024" height="1024" fill="#141414" opacity="0.5"/>
+    <path d="M 0 0 L 490 0 L 490 226 C 557 329, 612 422, 555 526 C 497 629, 529 712, 612 826 L 612 1024 L 0 1024 Z" fill="#141414"/>
+  </g>
+</svg>
