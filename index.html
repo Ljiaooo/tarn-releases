@@ -493,11 +493,11 @@
               <p class="dl-ver-line num" id="rel-ver-line">当前版本 v0.1.0 · 更新于 2026-12-26</p>
               <p class="dl-note">纯净对外正式版无预置演示轨迹；沿用同一包名与签名，覆盖安装自动保留此前已下载的离线地图、计划路线与山记留影。</p>
               <ul class="changelog" id="rel-changelog">
-                <li>离线地图全面支持全中国省市自选至 L14 满级详图，并升级为共享去重存储：省市与山系重叠区域不重复消耗流量与手机空间；移除或中止下载新增二次确认与暂停保留进度。</li>
-                <li>「轨迹与离线」默认将「计划路线」置左显示；沿轨迹缓存新增路线选择器，支持在计划路线与历史山记间自由切换；导入轨迹默认以文件名命名。</li>
-                <li>地图页「标记航点」重构为 3×2 图标网格并优化深色主题选中对比度；待命无路线时隐藏快拍与无归属航点按钮，避免照片误挂历史记录。</li>
-                <li>山记详情页与全屏大图灯箱支持自定义修改留影标题（不影响手机相册原图），并同步生效于导出的山记文件。</li>
-                <li>修复首页为地图时启动动画结束瞬间偶发闪烁的问题，过渡全程稳定顺滑。</li>
+                <li>新增动静自适应气压高度锁定：手机静止时自动吸收天气气压波动与机身温漂、并冻结室内定位垂直慢漂，彻底解决静止放置时海拔持续缓慢上升的问题；迈步爬坡或乘电梯升降则即时解锁追踪。</li>
+                <li>未选参考轨迹自由徒步结束时，保存弹窗新增「同时保存到轨迹 · 计划路线」开关，自定义新路线可一键同步留存以便日后再次循迹。</li>
+                <li>「轨迹 · 计划路线」主页新增与山记及预览页同款的高清 2D 实景地形路线预览图，路线走向与航点分布一目了然。</li>
+                <li>修复删除全部离线地图包后顶部仍残留显示历史缓存体积的问题，并在升级启动时自动清理历史孤立缓存文件。</li>
+                <li>校准按地区与沿轨迹离线下载的容量预估模型，山野与省市预估体积更贴近真实下载大小。</li>
               </ul>
             </div>
 
@@ -513,7 +513,7 @@
                 </div>
                 <div class="spec-line">
                   <span>版本与体积</span>
-                  <span class="num" id="rel-size-vc">42.8 MB · versionCode 2008</span>
+                  <span class="num" id="rel-size-vc">42.8 MB · versionCode 2009</span>
                 </div>
                 <div class="spec-line">
                   <span>iOS 状态</span>
@@ -528,7 +528,7 @@
                   <span>SHA-256 校验码</span>
                   <button type="button" class="soft-btn" id="btn-copy-sha">复制校验码</button>
                 </div>
-                <code class="sha-val" id="rel-sha">d971a8ae2041904b49f774880fb4e54eb869d2e0af63d9f179ec326485692452</code>
+                <code class="sha-val" id="rel-sha">4d698a9fbc7b6fb04d6919adb21881a623cf8dcde6ac99734395366fbea42a04</code>
               </div>
 
               <div class="dl-secondary-links">
