@@ -25,11 +25,12 @@
         <a href="#studio" data-nav="studio">实景图台</a>
         <a href="#compare" data-nav="compare">地貌对照</a>
         <a href="#features" data-nav="features">细节体验</a>
+        <a href="#sources" data-nav="sources">图源教程</a>
         <a href="#download" data-nav="download">下载安装</a>
       </nav>
       <div class="nav-right">
-        <span class="nav-ver num" id="nav-ver">v0.1.0</span>
-        <a class="pill-cta" data-release-download data-release-label="short" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/tarn-v0.1.0-android-arm64-v8a.apk">下载 v0.1.0</a>
+        <span class="nav-ver num" id="nav-ver">v0.1.1</span>
+        <a class="pill-cta" data-release-download data-release-label="short" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.1/tarn-v0.1.1-android-arm64-v8a.apk">下载 v0.1.1</a>
       </div>
       <div class="nav-progress" id="nav-progress" aria-hidden="true"></div>
     </div>
@@ -58,12 +59,12 @@
         </p>
 
         <div class="hero-actions" data-reveal style="--delay: 250ms">
-          <a class="btn-hero-primary" data-release-download href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/tarn-v0.1.0-android-arm64-v8a.apk">下载 Android 安装包 (v0.1.0)</a>
-          <a class="btn-hero-ghost" href="#studio">体验实景图台</a>
+          <a class="btn-hero-primary" data-release-download href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.1/tarn-v0.1.1-android-arm64-v8a.apk">下载 Android 安装包 (v0.1.1)</a>
+          <a class="btn-hero-ghost" href="#sources">图源配置教程</a>
         </div>
 
         <p class="hero-footnote num" id="hero-footnote" data-reveal style="--delay: 320ms">
-          Android 7.0+ (arm64-v8a) · 42.8 MB · 覆盖安装保留本地数据
+          Android 7.0+ (arm64-v8a) · 43.1 MB · 覆盖安装保留本地数据
         </p>
       </div>
     </section>
@@ -482,7 +483,130 @@
     </section>
 
     <!-- =====================================================================
-         5. Quiet Gallery Download & SHA-256 Verification Finale
+         5. BYOS Map Source Configuration Guide (#sources)
+         ===================================================================== -->
+    <section class="section-block" id="sources" aria-labelledby="sec-sources">
+      <div class="wrap">
+        <div class="section-header" data-reveal>
+          <h2 class="section-title" id="sec-sources">自主配置图源，30 秒恢复完整地形图。</h2>
+          <p class="section-desc">自 v0.1.1 起，山迹应用本体不再内置任何第三方在线地图链接。您可以按需复制下方开放图源配置，在 App 中点击「从剪贴板一键导入」即可使用，也可随时替换为自建或已购商用图源。</p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Card 1: Recommended Open Topo + Glyphs + Terrarium DEM -->
+          <article class="bento-card bento-span-7" data-specular data-reveal>
+            <div class="source-card-head">
+              <div>
+                <span class="source-badge source-badge-accent">推荐 · 开源免费</span>
+                <h3 class="bento-title">地形底图 + 字库 + 高程（一键组合包）</h3>
+                <p class="bento-copy">完整启用山迹定制矢量地形图、山峰村落与户外地名标注、25/50/100 m 等高线、立体山体阴影，并支持在线浏览与离线下载。</p>
+              </div>
+            </div>
+
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="num">OpenFreeMap + AWS Terrarium (JSON)</span>
+                <button type="button" class="btn-copy-json" data-copy-target="json-open-sources" data-default-label="一键复制配置 JSON">一键复制配置 JSON</button>
+              </div>
+              <pre class="code-pre"><code id="json-open-sources">{
+  "vector_tile_url": "https://tiles.openfreemap.org/planet",
+  "glyphs_url": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+  "dem_url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+}</code></pre>
+            </div>
+
+            <p class="source-footnote">
+              数据归属：OpenFreeMap（© OpenStreetMap contributors，ODbL）与 Mapzen / AWS Open Data Terrarium 公开高程瓦片。
+            </p>
+          </article>
+
+          <!-- Card 2: Optional Satellite Imagery -->
+          <article class="bento-card bento-span-5" data-specular data-reveal style="--delay: 80ms">
+            <div class="source-card-head">
+              <div>
+                <span class="source-badge">可选 · 按需添加</span>
+                <h3 class="bento-title">高清卫星影像图源</h3>
+                <p class="bento-copy">用于在「图层」中切换卫星航拍实景。先导入左侧开源地形包，再复制下方 JSON 导入即可自动合并，不会覆盖已有配置。</p>
+              </div>
+            </div>
+
+            <div class="code-box">
+              <div class="code-box-head">
+                <span class="num">ArcGIS World Imagery (JSON)</span>
+                <button type="button" class="soft-btn" data-copy-target="json-sat-source" data-default-label="复制卫星配置">复制卫星配置</button>
+              </div>
+              <pre class="code-pre"><code id="json-sat-source">{
+  "satellite_url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+}</code></pre>
+            </div>
+
+            <p class="source-footnote">
+              提示：卫星影像仅建议个人非商业在线浏览，请遵守 Esri / ArcGIS 服务条款，切勿用于批量离线抓取。
+            </p>
+          </article>
+
+          <!-- Card 3: 3-Step Guide & Standard Format Spec -->
+          <article class="bento-card bento-span-12" data-specular data-reveal>
+            <div class="source-steps-grid">
+              <div class="source-steps">
+                <h3 class="bento-title">三步完成导入与验证</h3>
+                <ol class="step-list">
+                  <li>
+                    <span class="step-num num">01</span>
+                    <div>
+                      <strong>复制图源 JSON</strong>
+                      <p>点击上方「一键复制配置 JSON」（如需卫星底图，可于导入后再复制右侧卫星配置叠加）。</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="step-num num">02</span>
+                    <div>
+                      <strong>在山迹中一键粘贴</strong>
+                      <p>首次打开山迹或在「设置 → 地图图源配置」中点击「从剪贴板一键导入」，自动填入各项链接。</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="step-num num">03</span>
+                    <div>
+                      <strong>连通性检测并保存</strong>
+                      <p>点击「检测连通性」核验格式、瓦片解码与网络延迟，确认通过后点击「保存并生效」即可实时刷新底图。</p>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="source-formats">
+                <h3 class="bento-title">自建与第三方图源接口规范</h3>
+                <div class="format-list">
+                  <div class="format-row">
+                    <strong>矢量底图</strong>
+                    <span class="num">OpenMapTiles TileJSON 或 <code>{z}/{x}/{y}.pbf</code></span>
+                  </div>
+                  <div class="format-row">
+                    <strong>地图字库</strong>
+                    <span class="num">MapLibre SDF Glyphs 根路径或 <code>{fontstack}/{range}.pbf</code></span>
+                  </div>
+                  <div class="format-row">
+                    <strong>地形高程</strong>
+                    <span class="num">无损 Terrarium RGB-PNG <code>{z}/{x}/{y}.png</code></span>
+                  </div>
+                  <div class="format-row">
+                    <strong>卫星 / 栅格</strong>
+                    <span class="num">XYZ <code>{z}/{x}/{y}</code> 或 ZYX <code>{z}/{y}/{x}</code>（PNG / JPG / WebP）</span>
+                  </div>
+                </div>
+                <p class="source-footnote" style="margin-top: 0.75rem;">
+                  声明：山迹作为纯本地开源工具，所有图源地址仅保存在您的设备本地并由设备直接访问。用户应自行确认所填第三方或自建图源的合规性与服务条款；暂不配置在线图源时，GPS 循迹记录、本地导入离线包与山记归档均可正常使用。
+                </p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. Quiet Gallery Download & SHA-256 Verification Finale
          ===================================================================== -->
     <section class="download-section" id="download" aria-labelledby="sec-download">
       <div class="wrap">
@@ -490,14 +614,13 @@
           <div class="download-grid">
             <div class="dl-left">
               <h2 class="dl-heading" id="sec-download">下载山迹，轻装进山<span class="dl-punct">。</span></h2>
-              <p class="dl-ver-line num" id="rel-ver-line">当前版本 v0.1.0 · 更新于 2026-12-26</p>
-              <p class="dl-note">纯净对外正式版无预置演示轨迹；沿用同一包名与签名，覆盖安装自动保留此前已下载的离线地图、计划路线与山记留影。</p>
+              <p class="dl-ver-line num" id="rel-ver-line">当前版本 v0.1.1 · 更新于 2026-12-26</p>
+              <p class="dl-note">纯净对外正式版无预置演示轨迹与内置第三方图源；沿用同一包名与签名，覆盖安装自动保留此前已下载的离线地图、计划路线与山记留影。</p>
               <ul class="changelog" id="rel-changelog">
-                <li>新增动静自适应气压高度锁定：手机静止时自动吸收天气气压波动与机身温漂、并冻结室内定位垂直慢漂，彻底解决静止放置时海拔持续缓慢上升的问题；迈步爬坡或乘电梯升降则即时解锁追踪。</li>
-                <li>未选参考轨迹自由徒步结束时，保存弹窗新增「同时保存到轨迹 · 计划路线」开关，自定义新路线可一键同步留存以便日后再次循迹。</li>
-                <li>「轨迹 · 计划路线」主页新增与山记及预览页同款的高清 2D 实景地形路线预览图，路线走向与航点分布一目了然。</li>
-                <li>修复删除全部离线地图包后顶部仍残留显示历史缓存体积的问题，并在升级启动时自动清理历史孤立缓存文件。</li>
-                <li>校准按地区与沿轨迹离线下载的容量预估模型，山野与省市预估体积更贴近真实下载大小。</li>
+                <li>地图图源全面解耦与自主配置：应用本体不再内置第三方在线地图链接，支持首次启动与设置页一键粘贴导入 JSON 及真实瓦片连通性检测；填妥图源后在线与离线渲染与此前完全一致，本页上方提供一键复制图源配置教程。</li>
+                <li>地图户外地名层级全面细化：新增并提前显示自然村、山谷地名、森林公园、湖泊、溪流、道路及营地/观景台/寺庙/庇护所等户外地标，山峰海拔标注提前至 z8 起显示，卫星图与离线模式同步完整呈现。</li>
+                <li>修复轨迹连线滞后与弯道直连问题：行进时轨迹线实时衔接至当前定位点，并优化转弯拐点捕捉，发卡弯与林间小径不跳点、不直连，同时保持室内静止零漂移。</li>
+                <li>沿途快拍自动创建系统子相册：循迹途中拍照自动在系统相册 Pictures/山迹/&lt;路线名&gt; 中按行程归类留存原图，支持在通用设置中随时开关。</li>
               </ul>
             </div>
 
@@ -505,7 +628,7 @@
               <div class="spec-box">
                 <div class="spec-line">
                   <span>安装包</span>
-                  <span class="num" id="rel-filename">tarn-v0.1.0-android-arm64-v8a.apk</span>
+                  <span class="num" id="rel-filename">tarn-v0.1.1-android-arm64-v8a.apk</span>
                 </div>
                 <div class="spec-line">
                   <span>适用设备</span>
@@ -513,7 +636,7 @@
                 </div>
                 <div class="spec-line">
                   <span>版本与体积</span>
-                  <span class="num" id="rel-size-vc">42.8 MB · versionCode 2009</span>
+                  <span class="num" id="rel-size-vc">43.1 MB · versionCode 2010</span>
                 </div>
                 <div class="spec-line">
                   <span>iOS 状态</span>
@@ -521,19 +644,19 @@
                 </div>
               </div>
 
-              <a class="btn-hero-primary" style="width: 100%;" data-release-download href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/tarn-v0.1.0-android-arm64-v8a.apk">下载 Android 安装包 (v0.1.0)</a>
+              <a class="btn-hero-primary" style="width: 100%;" data-release-download href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.1/tarn-v0.1.1-android-arm64-v8a.apk">下载 Android 安装包 (v0.1.1)</a>
 
               <div class="sha-card">
                 <div class="sha-head">
                   <span>SHA-256 校验码</span>
                   <button type="button" class="soft-btn" id="btn-copy-sha">复制校验码</button>
                 </div>
-                <code class="sha-val" id="rel-sha">4d698a9fbc7b6fb04d6919adb21881a623cf8dcde6ac99734395366fbea42a04</code>
+                <code class="sha-val" id="rel-sha">6306ced1483eee44866fb30b26c41455d1314b6138ea4cf346633c6ba9502083</code>
               </div>
 
               <div class="dl-secondary-links">
-                <a id="rel-sums-link" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/SHA256SUMS.txt">SHA256SUMS.txt</a>
-                <a id="rel-page-link" href="https://github.com/Ljiaooo/tarn-releases/releases/tag/v0.1.0">GitHub Releases</a>
+                <a id="rel-sums-link" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.1/SHA256SUMS.txt">SHA256SUMS.txt</a>
+                <a id="rel-page-link" href="https://github.com/Ljiaooo/tarn-releases/releases/tag/v0.1.1">GitHub Releases</a>
                 <a id="rel-issues-link" href="https://github.com/Ljiaooo/tarn-releases/issues">问题与建议</a>
                 <a href="release.json">release.json</a>
               </div>
@@ -548,6 +671,7 @@
     <span>© 2026 山迹 · Tarn — 本地离线优先的户外徒步导航</span>
     <div class="footer-links">
       <a href="#studio">实景图台</a>
+      <a href="#sources">图源教程</a>
       <a href="#download">下载安装</a>
       <a href="https://github.com/Ljiaooo/tarn-releases/issues">反馈问题</a>
       <a href="OFL.txt">字体许可 (OFL)</a>

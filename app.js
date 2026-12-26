@@ -98,7 +98,7 @@
   const navProgress = document.getElementById('nav-progress');
   const studioStage = document.getElementById('studio-stage');
   const navLinks = document.querySelectorAll('[data-nav]');
-  const navSectionIds = ['studio', 'compare', 'features', 'download'];
+  const navSectionIds = ['studio', 'compare', 'features', 'sources', 'download'];
 
   let scrollRaf = 0;
   function onScrollFrame() {
@@ -876,6 +876,30 @@
       })
       .catch(() => {});
   }
+
+  // One-click copy for BYOS map source JSON snippets (#sources)
+  document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.copyTarget;
+      const defaultLabel = btn.dataset.defaultLabel || btn.textContent;
+      const raw = targetId ? document.getElementById(targetId)?.textContent?.trim() : '';
+      if (!raw) return;
+      const onCopied = () => {
+        btn.textContent = '✓ 已复制，回到山迹一键导入';
+        setTimeout(() => {
+          btn.textContent = defaultLabel;
+        }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(raw).then(onCopied).catch(() => {
+          btn.textContent = '请手动选中复制';
+          setTimeout(() => {
+            btn.textContent = defaultLabel;
+          }, 2200);
+        });
+      }
+    });
+  });
 
   const copyBtn = document.getElementById('btn-copy-sha');
   if (copyBtn) {
