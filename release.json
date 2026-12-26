@@ -2,23 +2,23 @@
   "appName": "山迹 · Tarn",
   "version": "0.1.0",
   "tag": "v0.1.0",
-  "versionCode": 2007,
+  "versionCode": 2008,
   "releasedAt": "2026-12-26",
   "platform": "Android 7.0+ (arm64-v8a)",
   "apkFileName": "tarn-v0.1.0-android-arm64-v8a.apk",
   "apkSizeMb": "42.8 MB",
-  "apkSizeBytes": 44857702,
-  "sha256": "fb04674a41b2c1e4e69c2ed0e647986e2ed934df0ce1b09d0616b0f1aba02bd7",
+  "apkSizeBytes": 44916106,
+  "sha256": "d971a8ae2041904b49f774880fb4e54eb869d2e0af63d9f179ec326485692452",
   "downloadUrl": "https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/tarn-v0.1.0-android-arm64-v8a.apk",
   "latestDownloadUrl": "https://github.com/Ljiaooo/tarn-releases/releases/latest/download/tarn-v0.1.0-android-arm64-v8a.apk",
   "checksumsUrl": "https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.0/SHA256SUMS.txt",
   "releaseUrl": "https://github.com/Ljiaooo/tarn-releases/releases/tag/v0.1.0",
   "issuesUrl": "https://github.com/Ljiaooo/tarn-releases/issues",
   "changelog": [
-    "按地区离线下载新增多档精度自选与增量升级（如整省可选 L10 总览 / L11 均衡详图 / L12 徒步高精），并内置平稳限速与跨包本地复用，重叠区域不重复消耗流量。",
-    "修复整省离线包与沿轨迹离线包共存时，放大到较高倍数出现白屏以及缺失等高线、山地阴影的问题，全区域均可平滑放大且样式与在线地图完全一致。",
-    "修复离线地图下载过程中「已缓存」体积偶发停留在 0.0 MB 的显示问题，实时准确反映已落盘缓存大小。",
-    "新增机身运动传感融合静止判定，彻底消除手机在室内静止放置时因信号漂移导致的里程虚增。",
-    "修复运动总时长在信号较弱时卡顿或每 3 秒才跳动一次的问题，现已实现稳定的 1 秒级实时计时（暂停自动冻结）。"
+    "离线地图全面支持全中国省市自选至 L14 满级详图，并升级为共享去重存储：省市与山系重叠区域不重复消耗流量与手机空间；移除或中止下载新增二次确认与暂停保留进度。",
+    "「轨迹与离线」默认将「计划路线」置左显示；沿轨迹缓存新增路线选择器，支持在计划路线与历史山记间自由切换；导入轨迹默认以文件名命名。",
+    "地图页「标记航点」重构为 3×2 图标网格并优化深色主题选中对比度；待命无路线时隐藏快拍与无归属航点按钮，避免照片误挂历史记录。",
+    "山记详情页与全屏大图灯箱支持自定义修改留影标题（不影响手机相册原图），并同步生效于导出的山记文件。",
+    "修复首页为地图时启动动画结束瞬间偶发闪烁的问题，过渡全程稳定顺滑。"
   ]
 }
