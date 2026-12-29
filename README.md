@@ -4,7 +4,7 @@
 
 - **在线下载页与图源教程（GitHub Pages）**：https://ljiaooo.github.io/tarn-releases/
 - **图源配置快速直达**：https://ljiaooo.github.io/tarn-releases/#sources
-- **最新安装包直链（v0.1.3）**：https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.3/tarn-v0.1.3-android-arm64-v8a.apk
+- **最新安装包直链（v0.1.4）**：https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.4/tarn-v0.1.4-android-arm64-v8a.apk
 - **全部版本与校验文件**：https://github.com/Ljiaooo/tarn-releases/releases
 - **问题反馈与建议**：https://github.com/Ljiaooo/tarn-releases/issues
 
@@ -12,9 +12,9 @@
 
 | 项目 | 说明 |
 | --- | --- |
-| 版本 | `v0.1.3`（`versionCode: 2014` · `2026-12-28`） |
+| 版本 | `v0.1.4`（`versionCode: 2015` · `2026-12-29`） |
 | 适用设备 | Android 7.0+ 64 位设备（`arm64-v8a`） |
-| 安装包 | `tarn-v0.1.3-android-arm64-v8a.apk`（`43.3 MB`） |
-| SHA-256 | `4c30878827e0a6d6b998513f952bd45e38045327f0b5951179a7844c3d77bcfa` |
+| 安装包 | `tarn-v0.1.4-android-arm64-v8a.apk`（`43.3 MB`） |
+| SHA-256 | `d47c563fc7b65c5136f560dbf2fd286a6567d18377ca3c08c14f88536016edf9` |
 
 > 覆盖安装沿用同一包名（`com.ljiaooo.tarn`）与签名证书，升级自动保留此前下载的离线地图、导入路线、山记记录与留影照片。自 `v0.1.1` 起应用不再内置第三方在线图源，请参考下载页「图源配置指南」一键导入或填写自定义图源。
