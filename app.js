@@ -239,6 +239,15 @@
   const elePlayhead = document.getElementById('ele-playhead');
   const eleDot = document.getElementById('ele-dot');
   const eleBox = document.getElementById('ele-chart-box');
+  const eleSvg = eleBox.querySelector('.ele-svg');
+  const plot = eleLinePath.ownerSVGElement.viewBox.baseVal;
+  const insetX = 4;
+  const plotWidth = plot.width - 2 * insetX;
+  const eleSpan = Math.max(100, maxEle - minEle);
+  const elePoints = pts.map((p, i) => ({
+    x: (insetX + i / Math.max(1, pts.length - 1) * plotWidth).toFixed(1),
+    y: (61 - (p.e - minEle) / eleSpan * 51).toFixed(1),
+  }));
   const seekRange = document.getElementById('route-seek');
   const seekSummary = document.getElementById('seek-summary');
   const playBtn = document.getElementById('btn-play-route');
@@ -291,15 +300,9 @@
       if (el) el.setAttribute('d', fullD);
     });
 
-    const eleSpan = Math.max(100, maxEle - minEle);
-    const eleSegs = pts.map((p, i) => {
-      const ex = 4 + (i / (pts.length - 1)) * 352;
-      const ey = 61 - ((p.e - minEle) / eleSpan) * 51;
-      return `${i === 0 ? 'M' : 'L'} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
-    });
-    const lineD = eleSegs.join(' ');
+    const lineD = buildSvgPath(elePoints);
     if (eleLinePath) eleLinePath.setAttribute('d', lineD);
-    if (eleAreaPath) eleAreaPath.setAttribute('d', `${lineD} L 356 65 L 4 65 Z`);
+    if (eleAreaPath) eleAreaPath.setAttribute('d', `${lineD} L ${plot.width - insetX} 65 L ${insetX} 65 Z`);
 
     currentIdx = indexForKm(12.08);
     floatIdx = currentIdx;
@@ -363,16 +366,17 @@
       hikerPuck.setAttribute('cy', String(p.y));
     }
 
-    const eleSpan = Math.max(100, maxEle - minEle);
-    const ex = 4 + (idx / Math.max(1, pts.length - 1)) * 352;
-    const ey = 61 - ((p.e - minEle) / eleSpan) * 51;
+    // Only the curve stretches. Its cursor uses the same vertices, mapped
+    // to the outer SVG in percentages so its radius stays in CSS pixels.
+    const point = elePoints[idx];
+    const x = `${100 * point.x / plot.width}%`;
     if (elePlayhead) {
-      elePlayhead.setAttribute('x1', ex.toFixed(1));
-      elePlayhead.setAttribute('x2', ex.toFixed(1));
+      elePlayhead.setAttribute('x1', x);
+      elePlayhead.setAttribute('x2', x);
     }
     if (eleDot) {
-      eleDot.setAttribute('cx', ex.toFixed(1));
-      eleDot.setAttribute('cy', ey.toFixed(1));
+      eleDot.setAttribute('cx', x);
+      eleDot.setAttribute('cy', `${100 * point.y / plot.height}%`);
     }
 
     if (seekSummary) {
@@ -451,8 +455,9 @@
   if (eleBox) {
     let scrubbingEle = false;
     const scrubEleFromEvent = (e) => {
-      const rect = eleBox.getBoundingClientRect();
-      const frac = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+      const rect = eleSvg.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / Math.max(1, rect.width) * plot.width;
+      const frac = clamp((x - insetX) / plotWidth, 0, 1);
       stopMotion();
       floatIdx = frac * (pts.length - 1);
       renderTrackAt(floatIdx);

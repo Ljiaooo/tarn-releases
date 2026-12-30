@@ -16,9 +16,9 @@
   <link rel="canonical" href="https://ljiaooo.github.io/tarn-releases/">
   <link rel="icon" type="image/svg+xml" href="assets/tarn-icon.svg">
   <link rel="stylesheet" href="font.css">
-  <link rel="stylesheet" href="styles.css?v=2019">
+  <link rel="stylesheet" href="styles.css?v=2019.1">
   <script src="track-data.js" defer></script>
-  <script src="app.js?v=2019" defer></script>
+  <script src="app.js?v=2019.1" defer></script>
   <noscript><style>
     [data-reveal] { opacity: 1; transform: none; filter: none; }
     [data-copy-target], .studio-controls, .map-landmark-bar, .ctrl-btn-row, .compare-knob,
@@ -170,17 +170,19 @@
                   <span class="ctrl-sub num">565 m – 1,919 m</span>
                 </div>
                 <div class="ele-chart-box" id="ele-chart-box" title="按住拖动直接定位轨迹点">
-                  <svg class="ele-svg" viewBox="0 0 360 68" preserveAspectRatio="none" aria-hidden="true">
+                  <svg class="ele-svg" aria-hidden="true">
                     <defs>
                       <linearGradient id="ele-grad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stop-color="#e67a3c" stop-opacity="0.36" />
                         <stop offset="100%" stop-color="#e67a3c" stop-opacity="0.02" />
                       </linearGradient>
                     </defs>
-                    <path id="ele-area-path" d="" fill="url(#ele-grad)" />
-                    <path id="ele-line-path" d="" fill="none" stroke="#e67a3c" stroke-width="2" stroke-linejoin="round" />
-                    <line id="ele-playhead" x1="184" y1="3" x2="184" y2="64" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.68" />
-                    <circle id="ele-dot" cx="184" cy="20" r="4.5" fill="#e67a3c" stroke="#0f1116" stroke-width="2" />
+                    <svg viewBox="0 0 360 68" preserveAspectRatio="none">
+                      <path id="ele-area-path" d="" fill="url(#ele-grad)" />
+                      <path id="ele-line-path" d="" fill="none" stroke="#e67a3c" stroke-width="2" stroke-linejoin="round" />
+                    </svg>
+                    <line id="ele-playhead" x1="50%" y1="3" x2="50%" y2="64" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.68" />
+                    <circle id="ele-dot" cx="50%" cy="50%" r="4.5" fill="#e67a3c" stroke="#0f1116" stroke-width="2" />
                   </svg>
                 </div>
                 <label class="sr-only" for="route-seek">拖动滑块沿武功山反穿示例轨迹预览</label>
