@@ -64,7 +64,10 @@
     }
 
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      if (reducedMotion.matches) drawAmbientContours(0);
+    });
     window.addEventListener('pointermove', (e) => {
       targetMx = clamp(e.clientX / Math.max(1, window.innerWidth), 0, 1);
       targetMy = clamp(e.clientY / Math.max(1, window.innerHeight), 0, 1);
@@ -73,22 +76,26 @@
     if ('IntersectionObserver' in window) {
       const obs = new IntersectionObserver((entries) => {
         canvasInView = entries[0]?.isIntersecting ?? true;
+        if (canvasInView) resume();
       }, { threshold: 0.01 });
       obs.observe(heroCanvas);
     }
 
-    if (reducedMotion.matches) {
-      drawAmbientContours(0);
-    } else {
-      const loop = () => {
-        if (canvasInView) {
-          phase += 0.012;
-          drawAmbientContours(phase);
-        }
-        requestAnimationFrame(loop);
-      };
-      requestAnimationFrame(loop);
+    let frame = 0;
+    const loop = () => {
+      frame = 0;
+      if (document.hidden || reducedMotion.matches || !canvasInView) return;
+      phase += 0.012;
+      drawAmbientContours(phase);
+      frame = requestAnimationFrame(loop);
+    };
+    function resume() {
+      if (!frame) loop();
     }
+    drawAmbientContours(0);
+    reducedMotion.addEventListener('change', resume);
+    document.addEventListener('visibilitychange', resume);
+    resume();
   }
 
   // ===========================================================================
@@ -98,7 +105,54 @@
   const navProgress = document.getElementById('nav-progress');
   const studioStage = document.getElementById('studio-stage');
   const navLinks = document.querySelectorAll('[data-nav]');
-  const navSectionIds = ['studio', 'compare', 'features', 'sources', 'download'];
+  const navSectionIds = Array.from(navLinks, (link) => link.dataset.nav);
+
+  // The menu stays a list of ordinary anchors. Keyboard and touch share its state.
+  const menu = document.querySelector('.menu-toggle');
+  const narrowNav = window.matchMedia('(max-width: 1023px)');
+  const setMenu = (open) => {
+    menu.setAttribute('aria-expanded', String(open));
+    menu.textContent = open ? '关闭' : '菜单';
+  };
+  const refreshMenu = () => {
+    setMenu(false);
+    menu.hidden = !narrowNav.matches;
+  };
+  refreshMenu();
+  narrowNav.addEventListener('change', refreshMenu);
+  menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('click', (event) => {
+    if (menu.getAttribute('aria-expanded') === 'true' && !menu.contains(event.target)) setMenu(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      menu.focus();
+    }
+  });
+  navHeader.addEventListener('focusout', (event) => {
+    if (!navHeader.contains(event.relatedTarget)) setMenu(false);
+  });
+
+  // Each panel controls the same map. Keep the user's last choice across rotations.
+  const smallStudio = window.matchMedia('(max-width: 1020px)');
+  const switcher = document.querySelector('.studio-switch');
+  const switches = switcher.querySelectorAll('button');
+  const refreshStudio = () => {
+    switcher.hidden = !smallStudio.matches;
+    for (const button of switches) {
+      const panel = document.getElementById(button.getAttribute('aria-controls'));
+      panel.hidden = smallStudio.matches && button.getAttribute('aria-pressed') !== 'true';
+    }
+  };
+  switches.forEach((button) => button.addEventListener('click', () => {
+    switches.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+    refreshStudio();
+    if (!document.getElementById('controls-route').hidden) return;
+    stopMotion();
+  }));
+  smallStudio.addEventListener('change', refreshStudio);
+  refreshStudio();
 
   let scrollRaf = 0;
   function onScrollFrame() {
@@ -137,6 +191,7 @@
   // ===========================================================================
   // 3. STAGGERED BLUR-TO-SHARP SCROLL REVEALS & MOUSE SPECULAR CARD SHEEN
   // ===========================================================================
+  document.documentElement.classList.add('motion-ready');
   const reveals = document.querySelectorAll('[data-reveal]');
   if (reducedMotion.matches || !('IntersectionObserver' in window)) {
     reveals.forEach((el) => el.classList.add('is-in'));
@@ -173,8 +228,6 @@
   const minEle = track ? track.minEleM : 565;
   const maxEle = track ? track.maxEleM : 1919;
 
-  const refPathEl = document.getElementById('hero-ref-path');
-  const refCasingEl = document.getElementById('hero-ref-casing');
   const walkedPathEl = document.getElementById('hero-walked-path');
   const walkedCasingEl = document.getElementById('hero-walked-casing');
   const hikerHalo = document.getElementById('hero-hiker-halo');
@@ -233,7 +286,7 @@
 
   if (pts.length >= 2) {
     const fullD = buildSvgPath(pts);
-    ['hero-ref-path', 'hero-ref-casing', 'compare-route-path', 'compare-route-casing', 'jcard-track-casing', 'jcard-track-path', 'jcard-sat-path'].forEach((id) => {
+    ['jcard-sat-path'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.setAttribute('d', fullD);
     });
@@ -326,6 +379,7 @@
       const sign = p.g >= 0 ? '+' : '';
       seekSummary.innerHTML = `<strong>${nearestLandmark(p.d)}</strong> · ${p.d.toFixed(2)} / ${totalDist.toFixed(2)} km · ${p.e} m · 坡度 ${sign}${p.g.toFixed(1)}%`;
     }
+    if (seekRange) seekRange.setAttribute('aria-valuetext', p.d.toFixed(2) + ' 公里，海拔 ' + p.e + ' 米');
     if (seekRange && Number(seekRange.value) !== idx) {
       seekRange.value = String(idx);
     }
@@ -411,6 +465,7 @@
     eleBox.addEventListener('pointermove', (e) => {
       if (scrubbingEle) scrubEleFromEvent(e);
     });
+    eleBox.addEventListener('lostpointercapture', () => { scrubbingEle = false; });
     eleBox.addEventListener('pointerup', (e) => {
       scrubbingEle = false;
       try { eleBox.releasePointerCapture(e.pointerId); } catch (_) {}
@@ -421,10 +476,6 @@
     playBtn.addEventListener('click', () => {
       if (playing) {
         stopMotion();
-        return;
-      }
-      if (reducedMotion.matches) {
-        renderTrackAt(currentIdx >= pts.length - 2 ? 0 : pts.length - 1);
         return;
       }
       stopMotion();
@@ -507,8 +558,8 @@
     }
     if (wbStatusMode) {
       wbStatusMode.textContent = wbOfflineOnly
-        ? `离线模式 · ${activeKey === 'topo_dark' ? '暗夜护眼' : '日间原色'}`
-        : `在线模式 · ${cfg.short}`;
+        ? `离线示例 · ${cfg.short}`
+        : `图层示例 · ${cfg.short}`;
     }
     if (wbOpVal) wbOpVal.textContent = `${wbContourOp}%`;
     if (wbHsVal) wbHsVal.textContent = `${wbHillshade}%`;
@@ -607,6 +658,10 @@
     compareStage.addEventListener('pointermove', (e) => {
       if (draggingCompare) updateFromPointer(e.clientX);
     });
+    compareStage.addEventListener('lostpointercapture', () => {
+      draggingCompare = false;
+      compareStage.classList.remove('is-dragging');
+    });
     compareStage.addEventListener('pointerup', (e) => {
       draggingCompare = false;
       compareStage.classList.remove('is-dragging');
@@ -617,27 +672,12 @@
       if (e.key === 'ArrowRight') { e.preventDefault(); setSplit(splitPct + 4); }
     });
 
-    // Subtle one-time tactile demo sweep when first scrolled into view
-    if (!reducedMotion.matches && 'IntersectionObserver' in window) {
-      let swept = false;
-      const cObs = new IntersectionObserver((entries) => {
-        if (!swept && entries[0]?.isIntersecting) {
-          swept = true;
-          cObs.disconnect();
-          const t0 = performance.now();
-          const sweep = (now) => {
-            if (draggingCompare) return;
-            const p = clamp((now - t0) / 1400, 0, 1);
-            const offset = Math.sin(p * Math.PI * 2) * 11 * (1 - p);
-            setSplit(52 + offset);
-            if (p < 1) requestAnimationFrame(sweep);
-            else setSplit(52);
-          };
-          requestAnimationFrame(sweep);
-        }
-      }, { threshold: 0.4 });
-      cObs.observe(compareStage);
-    }
+    compareKnob.addEventListener('keydown', (event) => {
+      if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        setSplit(event.key === 'Home' ? 8 : 92);
+      }
+    });
   }
 
   // ===========================================================================
@@ -647,7 +687,7 @@
     deviated: {
       safe: false,
       title: '偏离参考轨迹 74 m',
-      sub: '向 274° 方向返回主步道 · 息屏时震动提醒',
+      sub: '示例方位 274° · 返回参考轨迹',
       dotX: 636,
       dotY: 302,
       showReturn: true,
@@ -655,7 +695,7 @@
     far: {
       safe: false,
       title: '偏离参考轨迹 1.24 km',
-      sub: '超过 1000 m 自动换算 km · 点击弹窗居中定位参考轨迹',
+      sub: '示例距离超过 1 公里，显示为千米',
       dotX: 774,
       dotY: 288,
       showReturn: true,
@@ -708,9 +748,9 @@
 
   // Interactive Offline Corridor Width Toggle (1 / 2 / 5 km)
   const corridorConfigs = {
-    1: { width: 22, label: '沿轨迹 ±1 km 走廊缓冲', size: '预计 18.4 MB · z11–z16' },
-    2: { width: 40, label: '沿轨迹 ±2 km 走廊缓冲', size: '预计 36.2 MB · z11–z16' },
-    5: { width: 64, label: '沿轨迹 ±5 km 走廊缓冲', size: '预计 78.5 MB · z11–z16' },
+    1: { width: 22, label: '沿轨迹 ±1 km 范围', size: '示例 18.4 MB' },
+    2: { width: 40, label: '沿轨迹 ±2 km 范围', size: '示例 36.2 MB' },
+    5: { width: 64, label: '沿轨迹 ±5 km 范围', size: '示例 78.5 MB' },
   };
   const corridorBand = document.getElementById('corridor-band');
   const corridorLabel = document.getElementById('corridor-label');
@@ -771,7 +811,9 @@
       cell.dataset.idx = String(i);
       cell.style.transitionDelay = `${(col * 14 + row * 12)}ms`;
       cell.addEventListener('mouseenter', () => {
+        if (!info) return;
         if (selectedCell) selectedCell.classList.remove('is-selected');
+        pickBtns.forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.heatPick) === i)));
         selectedCell = cell;
         cell.classList.add('is-selected');
         if (heatmapDetail) {
@@ -823,22 +865,34 @@
   // 8. DYNAMIC SYNC FROM release.json + ONE-CLICK SHA-256 COPY
   // ===========================================================================
   function applyReleaseMetadata(meta) {
-    if (!meta || typeof meta !== 'object') return;
-    // Ignore a cached pre-signature-change manifest during a deployment.
-    if (/^v0\.1\.[0-4]$/.test(meta.tag)) return;
+    // 同一发布标签可能替换安装包。旧清单或残缺的请求结果不能覆盖页面内的完整版本信息。
+    const currentBuild = 2019;
+    const releaseBase = 'https://github.com/Ljiaooo/tarn-releases/releases/';
+    if (!meta || !Number.isInteger(meta.versionCode) || meta.versionCode < currentBuild ||
+        !/^v\d+\.\d+\.\d+$/.test(meta.tag) || meta.tag !== 'v' + meta.version ||
+        !/^[a-f0-9]{64}$/i.test(meta.sha256) || !meta.platform || !meta.apkSizeMb ||
+        !/^\d{4}-\d{2}-\d{2}/.test(meta.releasedAt) ||
+        meta.apkFileName !== 'tarn-' + meta.tag + '-android-arm64-v8a.apk' ||
+        meta.downloadUrl !== releaseBase + 'download/' + meta.tag + '/' + meta.apkFileName ||
+        meta.checksumsUrl !== releaseBase + 'download/' + meta.tag + '/SHA256SUMS.txt' ||
+        meta.releaseUrl !== releaseBase + 'tag/' + meta.tag ||
+        !Array.isArray(meta.changelog) || !meta.changelog.length ||
+        !meta.changelog.every(line => typeof line === 'string' && line.trim())) return;
+    // Keep the local checksum if a CDN partially revalidated one release.
+    if (meta.versionCode === currentBuild && meta.sha256 !== document.getElementById('rel-sha').textContent.trim()) return;
     document.querySelectorAll('[data-release-download]').forEach((a) => {
       if (meta.downloadUrl) a.setAttribute('href', meta.downloadUrl);
       if (a.dataset.releaseLabel === 'short' && meta.tag) {
-        a.textContent = `下载 ${meta.tag} · 仅全新安装`;
+        a.textContent = `下载 ${meta.tag}`;
       } else if (meta.tag) {
-        a.textContent = `下载 Android ${meta.tag} · 仅全新安装`;
+        a.textContent = `下载 Android ${meta.tag}`;
       }
     });
 
     const map = {
-      'nav-ver': meta.tag || '',
-      'hero-footnote': `${meta.platform || 'Android 7.0+ (arm64-v8a)'} · ${meta.apkSizeMb || ''} · 仅全新安装`,
-      'rel-ver-line': `当前版本 ${meta.tag || ''} · 更新于 ${meta.releasedAt || ''}`,
+      'nav-ver': meta.tag + ' · 构建 ' + meta.versionCode,
+      'hero-footnote': `${meta.platform} · ${meta.apkSizeMb}`,
+      'rel-ver-line': `${meta.tag}（构建 ${meta.versionCode}） · 更新于 ${meta.releasedAt}`,
       'rel-filename': meta.apkFileName || '',
       'rel-platform': meta.platform || '',
       'rel-size-vc': `${meta.apkSizeMb || ''} · versionCode ${meta.versionCode || ''}`,
@@ -852,7 +906,6 @@
     const links = {
       'rel-sums-link': meta.checksumsUrl,
       'rel-page-link': meta.releaseUrl,
-      'rel-issues-link': meta.issuesUrl,
     };
     Object.entries(links).forEach(([id, href]) => {
       const el = document.getElementById(id);
@@ -879,48 +932,29 @@
       .catch(() => {});
   }
 
-  // One-click copy for BYOS map source JSON snippets (#sources)
+
+  // Leave selected text for manual copy when the browser denies clipboard access.
   document.querySelectorAll('[data-copy-target]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetId = btn.dataset.copyTarget;
-      const defaultLabel = btn.dataset.defaultLabel || btn.textContent;
-      const raw = targetId ? document.getElementById(targetId)?.textContent?.trim() : '';
-      if (!raw) return;
-      const onCopied = () => {
-        btn.textContent = '✓ 已复制，回到山迹一键导入';
-        setTimeout(() => {
-          btn.textContent = defaultLabel;
-        }, 2200);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(raw).then(onCopied).catch(() => {
-          btn.textContent = '请手动选中复制';
-          setTimeout(() => {
-            btn.textContent = defaultLabel;
-          }, 2200);
-        });
+    const label = btn.textContent.trim();
+    btn.setAttribute('aria-live', 'polite');
+    let reset;
+    btn.addEventListener('click', async () => {
+      const target = document.getElementById(btn.dataset.copyTarget);
+      if (!target || !target.textContent.trim()) return;
+      clearTimeout(reset);
+      try {
+        await navigator.clipboard.writeText(target.textContent.trim());
+        btn.textContent = '已复制';
+      } catch {
+        target.hidden = false;
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        btn.textContent = '请手动复制';
       }
+      reset = setTimeout(() => { btn.textContent = label; }, 2400);
     });
   });
-
-  const copyBtn = document.getElementById('btn-copy-sha');
-  if (copyBtn) {
-    copyBtn.addEventListener('click', () => {
-      const sha = document.getElementById('rel-sha')?.textContent?.trim();
-      if (!sha) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard
-          .writeText(sha)
-          .then(() => {
-            copyBtn.textContent = '✓ 已复制';
-            setTimeout(() => {
-              copyBtn.textContent = '复制校验码';
-            }, 1800);
-          })
-          .catch(() => {
-            copyBtn.textContent = '请手动复制';
-          });
-      }
-    });
-  }
 })();

@@ -1,6 +1,4 @@
-/* 山迹 · Tarn — Flagship Dark Editorial & Interactive Product Site
-   Design language: Quiet obsidian minimalism (Apple Pro / Leica / Linear craft),
-   whispered topographic atmosphere, real HD Wugongshan cartography, and silky 60fps motion. */
+/* 山迹 · Tarn — 地图演示与 Android 下载 */
 
 :root {
   --bg: #090a0d;
@@ -10,7 +8,8 @@
   --surface-hover: #1a1e27;
   --ink: #f5f4f0;
   --muted: #9ca1ac;
-  --faint: #7d838f;
+  --faint: #a4a9b2;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
   --line: rgba(255, 255, 255, 0.085);
   --line-strong: rgba(255, 255, 255, 0.16);
   --line-top: rgba(255, 255, 255, 0.14);
@@ -42,6 +41,7 @@ html {
   color: var(--ink);
   font-family: var(--font-sans);
   color-scheme: dark;
+  scroll-padding-top: 5rem;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
@@ -59,7 +59,6 @@ body {
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.6;
-  overflow-x: clip;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -113,7 +112,7 @@ input:focus-visible,
 .wrap {
   max-width: var(--max-w);
   margin-inline: auto;
-  padding-inline: clamp(1.2rem, 4vw, 2.5rem);
+  padding-inline: var(--gutter);
 }
 
 /* ==========================================================================
@@ -125,7 +124,7 @@ input:focus-visible,
   left: 0;
   right: 0;
   z-index: 120;
-  padding: 0.85rem clamp(1rem, 3vw, 2rem);
+  padding: 0.75rem var(--gutter);
   transition: padding 320ms var(--ease-out-expo);
   pointer-events: none;
 }
@@ -135,7 +134,7 @@ input:focus-visible,
 }
 
 .nav-shell {
-  max-width: var(--max-w);
+  max-width: calc(var(--max-w) - 2 * var(--gutter));
   margin-inline: auto;
   min-height: 54px;
   padding: 0.35rem 0.65rem 0.35rem 1.05rem;
@@ -146,10 +145,10 @@ input:focus-visible,
   border: 1px solid var(--line);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.45rem 1rem;
+  gap: 0.45rem;
   position: relative;
   overflow: hidden;
   pointer-events: auto;
@@ -203,7 +202,7 @@ input:focus-visible,
   font-size: 0.86rem;
   font-weight: 500;
   color: var(--muted);
-  padding: 0.42rem 0.85rem;
+  padding: 0.42rem 0.7rem;
   border-radius: 999px;
   white-space: nowrap;
   transition: color 180ms ease, background 180ms ease;
@@ -223,7 +222,7 @@ input:focus-visible,
 
 .nav-ver {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   color: var(--faint);
   white-space: nowrap;
 }
@@ -262,7 +261,10 @@ input:focus-visible,
    ========================================================================== */
 .hero {
   position: relative;
-  padding: clamp(7.2rem, 13vw, 10.5rem) 0 clamp(3.6rem, 7vw, 5.5rem);
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  padding: clamp(7rem, 12vh, 9rem) 0 3rem;
   overflow: hidden;
 }
 
@@ -292,28 +294,50 @@ input:focus-visible,
 .hero-inner {
   position: relative;
   z-index: 2;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
   align-items: center;
 }
 
-.hero-emblem {
-  width: 74px;
-  height: 74px;
-  border-radius: 19px;
-  overflow: hidden;
-  background: #ffffff;
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.16);
-  margin-bottom: 1.85rem;
-}
-
-.hero-emblem img {
-  width: 100%;
-  height: 100%;
+.route-preview {
   display: block;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-solid);
+  text-decoration: none;
 }
 
+.preview-map {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.preview-map img,
+.preview-map svg {
+  position: absolute;
+  inset: 0 50% 0 auto;
+  transform: translateX(50%);
+  height: 100%;
+  width: auto;
+  aspect-ratio: 16 / 10;
+}
+
+.preview-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 1rem 1.25rem;
+}
+
+.preview-info strong { display: block; }
+.preview-info .num { color: var(--muted); font-size: 0.9rem; }
+.preview-info > span { color: var(--accent-bright); font-size: 0.95rem; }
+.route-preview:hover .preview-info > span { text-decoration: underline; text-underline-offset: 0.25em; }
 .hero-title {
   margin: 0;
   font-size: clamp(2.35rem, 5.8vw, 4.65rem);
@@ -321,7 +345,7 @@ input:focus-visible,
   letter-spacing: -0.03em;
   line-height: 1.1;
   max-width: 16ch;
-  text-align: center;
+  text-align: left;
 }
 
 .hero-line {
@@ -330,15 +354,6 @@ input:focus-visible,
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-
-.hero-punct {
-  display: inline-block;
-  width: 0;
-  overflow: visible;
-  white-space: nowrap;
-  color: rgba(245, 244, 240, 0.82);
-  -webkit-text-fill-color: rgba(245, 244, 240, 0.82);
 }
 
 .hero-title-accent {
@@ -351,7 +366,7 @@ input:focus-visible,
 
 .hero-lead {
   margin: 1.45rem 0 0;
-  max-width: 44ch;
+  max-width: 26em;
   font-size: clamp(1rem, 1.3vw, 1.16rem);
   line-height: 1.72;
   color: var(--muted);
@@ -359,10 +374,10 @@ input:focus-visible,
 }
 
 .hero-actions {
-  margin-top: 2.2rem;
+  margin-top: 1.4rem;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.8rem;
 }
 
@@ -431,22 +446,23 @@ input:focus-visible,
 }
 
 .hero-footnote {
-  margin: 1.4rem 0 0;
-  font-size: 0.84rem;
+  margin: 0.85rem 0 0;
+  font-size: 0.875rem;
   color: var(--faint);
   text-wrap: balance;
 }
 
 /* Staggered Cinema Entrance Animation */
-[data-reveal] {
+.motion-ready [data-reveal] {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(12px);
   filter: blur(5px);
   transition: opacity 780ms var(--ease-out-expo), transform 820ms var(--ease-out-expo), filter 760ms var(--ease-out-expo);
   transition-delay: var(--delay, 0ms);
 }
 
-[data-reveal].is-in {
+.motion-ready [data-reveal].is-in,
+.motion-ready [data-reveal]:focus-within {
   opacity: 1;
   transform: translateY(0);
   filter: blur(0);
@@ -456,7 +472,7 @@ input:focus-visible,
    Section 2: Interactive HD Wugongshan Topographic Studio (Scroll-Depth Stage)
    ========================================================================== */
 .studio-section {
-  padding: clamp(1rem, 2.5vw, 2rem) 0 clamp(4.5rem, 9vw, 7.5rem);
+  padding: 2rem 0 clamp(2rem, 4vw, 3.5rem);
 }
 
 .studio-stage {
@@ -608,7 +624,7 @@ input:focus-visible,
   min-height: 32px;
   padding: 0.22rem 0.68rem;
   font-family: var(--font-sans);
-  font-size: 0.77rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
   touch-action: manipulation;
@@ -638,7 +654,7 @@ input:focus-visible,
 
 .studio-stats-bar span {
   display: block;
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   color: var(--faint);
 }
 
@@ -680,7 +696,7 @@ input:focus-visible,
 }
 
 .ctrl-sub {
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   font-weight: 450;
   color: var(--faint);
 }
@@ -693,7 +709,7 @@ input:focus-visible,
   border: 1px solid var(--line);
   padding: 0.45rem 0.45rem 0.2rem;
   cursor: ew-resize;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 .ele-svg {
@@ -704,7 +720,7 @@ input:focus-visible,
 
 .range-slider {
   width: 100%;
-  min-height: 36px;
+  min-height: 44px;
   padding: 6px 0;
   margin: 0;
   accent-color: var(--accent);
@@ -724,10 +740,10 @@ input:focus-visible,
   color: var(--ink);
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0.3rem 0.88rem;
   font-family: var(--font-sans);
-  font-size: 0.81rem;
+  font-size: 0.8125rem;
   font-weight: 540;
   cursor: pointer;
   touch-action: manipulation;
@@ -777,14 +793,14 @@ input:focus-visible,
 
 .layer-tile img {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 7;
   object-fit: cover;
   border-radius: 8px;
   display: block;
 }
 
 .layer-tile span {
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 540;
   padding-inline: 0.2rem;
 }
@@ -832,9 +848,9 @@ input:focus-visible,
   border: 0;
   background: transparent;
   color: var(--muted);
-  min-height: 34px;
+  min-height: 44px;
   font-family: var(--font-sans);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 540;
   cursor: pointer;
   border-radius: 999px;
@@ -849,7 +865,7 @@ input:focus-visible,
 .slider-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -865,7 +881,7 @@ input:focus-visible,
   font-size: 0.82rem;
   color: var(--muted);
   cursor: pointer;
-  min-height: 36px;
+  min-height: 44px;
 }
 
 .offline-toggle input {
@@ -878,12 +894,12 @@ input:focus-visible,
    Section 3: Interactive Drag-to-Compare Split Lens (Satellite ↔ Topographic)
    ========================================================================== */
 .section-block {
-  padding: clamp(4rem, 8.5vw, 7rem) 0;
+  padding: clamp(2rem, 4vw, 3.5rem) 0;
 }
 
 .section-header {
   max-width: 660px;
-  margin-bottom: clamp(2rem, 4.5vw, 3.2rem);
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .section-title {
@@ -986,7 +1002,7 @@ input:focus-visible,
   place-items: center;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
   cursor: ew-resize;
-  touch-action: none;
+  touch-action: pan-y;
   transition: transform 200ms var(--ease-out-expo), background 180ms ease;
 }
 
@@ -1005,7 +1021,7 @@ input:focus-visible,
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--ink);
   pointer-events: none;
 }
@@ -1107,7 +1123,7 @@ input:focus-visible,
 }
 
 .offroute-alert span {
-  font-size: 0.81rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -1166,7 +1182,7 @@ input:focus-visible,
   justify-content: space-between;
   align-items: baseline;
   gap: 0.35rem;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -1204,7 +1220,7 @@ input:focus-visible,
 }
 
 .offline-item-row span {
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -1277,7 +1293,7 @@ input:focus-visible,
 }
 
 .journal-footer span {
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -1322,7 +1338,7 @@ input:focus-visible,
 
 .gauge-label {
   display: block;
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   color: var(--faint);
 }
 
@@ -1336,7 +1352,7 @@ input:focus-visible,
 
 .gauge-sub {
   display: block;
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -1374,7 +1390,7 @@ input:focus-visible,
 /* Bento 5: Full-Width 26-Week Activity Heatmap with Staggered Wave */
 .heatmap-split {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   gap: clamp(1.25rem, 3vw, 2.5rem);
   align-items: center;
 }
@@ -1390,14 +1406,14 @@ input:focus-visible,
 
 .stat-k {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--faint);
   margin-bottom: 0.2rem;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 .stat-v {
-  font-size: clamp(1.2rem, 1.8vw, 1.55rem);
+  font-size: clamp(1rem, 1.45vw, 1.25rem);
   font-weight: 620;
   color: var(--ink);
   white-space: nowrap;
@@ -1423,7 +1439,7 @@ input:focus-visible,
 
 .heatmap-top span {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 
 .heatmap-grid {
@@ -1463,7 +1479,7 @@ input:focus-visible,
    Section 5: Quiet Gallery Download & SHA-256 Verification Finale
    ========================================================================== */
 .download-section {
-  padding: clamp(4rem, 8.5vw, 7rem) 0 clamp(3rem, 6vw, 5rem);
+  padding: clamp(2rem, 4vw, 3.5rem) 0 clamp(3rem, 6vw, 5rem);
 }
 
 .download-shell {
@@ -1584,7 +1600,7 @@ input:focus-visible,
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--faint);
 }
 
@@ -1594,7 +1610,7 @@ input:focus-visible,
   overflow-x: auto;
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--ink);
   padding-bottom: 2px;
 }
@@ -1624,7 +1640,7 @@ input:focus-visible,
   padding: 0.22rem 0.65rem;
   margin-bottom: 0.65rem;
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   font-weight: 560;
   color: var(--muted);
   background: rgba(255, 255, 255, 0.05);
@@ -1654,7 +1670,7 @@ input:focus-visible,
   gap: 0.5rem;
   padding: 0.68rem 0.9rem;
   border-bottom: 1px solid var(--line);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--faint);
 }
 
@@ -1665,7 +1681,7 @@ input:focus-visible,
   color: var(--accent-bright);
   border-radius: 999px;
   padding: 0.36rem 0.88rem;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 580;
   cursor: pointer;
   transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
@@ -1680,9 +1696,11 @@ input:focus-visible,
 .code-pre {
   margin: 0;
   padding: 0.9rem 1rem;
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
   font-family: var(--font-mono);
-  font-size: 0.79rem;
+  font-size: 0.8125rem;
   line-height: 1.62;
   color: #e6e3dc;
 }
@@ -1690,7 +1708,7 @@ input:focus-visible,
 .source-footnote {
   margin: 0;
   margin-top: auto;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
   color: var(--faint);
 }
@@ -1724,7 +1742,7 @@ input:focus-visible,
   background: rgba(230, 122, 60, 0.14);
   border: 1px solid rgba(230, 122, 60, 0.34);
   color: var(--accent-bright);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 640;
   display: grid;
   place-items: center;
@@ -1775,7 +1793,7 @@ input:focus-visible,
 
 .format-row code {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--accent-bright);
   background: rgba(255, 255, 255, 0.05);
   padding: 0.1rem 0.35rem;
@@ -1839,10 +1857,6 @@ input:focus-visible,
 }
 
 @media (max-width: 720px) {
-  .nav-links,
-  .nav-ver {
-    display: none;
-  }
 
   .nav-shell {
     min-height: 48px;
@@ -1870,13 +1884,16 @@ input:focus-visible,
   }
 
   .hero-actions {
-    width: 100%;
-    flex-direction: column;
+    display: grid;
+    gap: 0.55rem;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
   }
 
   .btn-hero-primary,
   .btn-hero-ghost {
     width: 100%;
+    padding-inline: 0.4rem;
+    min-height: 48px;
   }
 
   .compare-stage {
@@ -1885,7 +1902,7 @@ input:focus-visible,
 
   .compare-tag {
     bottom: 10px;
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     padding: 0.28rem 0.65rem;
   }
 
@@ -1932,16 +1949,9 @@ input:focus-visible,
     text-align: center;
   }
 
-  .dl-punct {
-    display: inline-block;
-    width: 0;
-    overflow: visible;
-    white-space: nowrap;
-  }
-
   .dl-note,
   .changelog li {
-    text-align: justify;
+    text-align: start;
   }
 
   .spec-line {
@@ -2026,46 +2036,217 @@ input:focus-visible,
   }
 }
 
-/* Installation compatibility — visible before the main download actions. */
-.install-alert {
-  margin: 1.4rem 0 0;
-  max-width: 100%;
-  padding: 0.85rem 1.15rem;
-  border-radius: 16px;
-  border: 1px solid rgba(230, 122, 60, 0.36);
-  background: var(--accent-soft);
+/* Navigation, installation and transfer */
+[hidden] { display: none !important; }
+.brand, .nav-links a, .footer-links a, .dl-secondary-links a, .install-alert a, .feature-pills-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.pill-cta, .soft-btn, .btn-copy-json, .lm-chip, .offline-toggle, .glider-seg button {
+  min-height: 44px;
+}
+.menu-toggle {
+  background: transparent;
+  border: 0;
   color: var(--ink);
-  font-size: 0.88rem;
+  font: inherit;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.install-alert {
+  margin: 1.25rem 0 0;
+  font-size: 0.95rem;
   line-height: 1.65;
   text-wrap: pretty;
 }
-.install-alert strong,
-.install-alert span { display: block; }
-.install-alert strong { color: var(--accent-bright); font-size: 1rem; }
-.install-alert span { margin-top: 0.25rem; }
-.install-alert a { display: inline-block; margin-top: 0.4rem; color: var(--accent-bright); text-decoration: underline; text-underline-offset: 0.2em; }
-.install-alert + .hero-actions { margin-top: 1.25rem; }
-.install-detail { margin: 0; }
+.install-alert strong, .install-alert span { display: block; }
+.install-alert strong { color: var(--accent-bright); font-weight: 550; }
+.install-alert a, .spec-line a, .restore-scope a, .feature-pills-list a {
+  color: var(--accent-bright);
+  text-underline-offset: 0.2em;
+}
+.install-detail {
+  margin: 0;
+  padding: 1rem 1rem 0.3rem;
+  background: var(--accent-soft);
+  border-radius: var(--radius-md);
+}
+.install-detail strong { margin-top: 0.5rem; }
 .install-reminder { display: none; }
-.sha-val { white-space: normal; overflow-wrap: anywhere; line-height: 1.55; }
+.dl-note { font-size: 1.1rem; color: var(--ink); }
+.spec-line { flex-wrap: wrap; }
+.spec-line > * { max-width: 100%; overflow-wrap: anywhere; }
+.spec-line a { line-height: 2rem; }
+.sha-val { white-space: normal; overflow-wrap: anywhere; line-height: 1.55; user-select: all; }
 [data-release-download] { text-align: center; line-height: 1.45; }
+.share-page { text-align: center; }
+.share-page code { display: block; margin-top: 0.5rem; overflow-wrap: anywhere; user-select: all; }
+.share-page button { width: 100%; }
+.source-formats summary { color: var(--accent-bright); padding-block: 0.9rem; cursor: pointer; }
+.format-row { overflow-wrap: anywhere; }
+.section-desc, .step-list p, .changelog li, .bento-copy { color: #c4c8cf; font-size: 1rem; line-height: 1.7; }
+.source-footnote { overflow-wrap: anywhere; font-size: 0.9rem; }
+.step-list strong { font-size: 1.05rem; }
+.step-list li > div { min-width: 0; }
+.restore-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+.restore-path {
+  display: inline-block;
+  margin: 1.25rem 0 0;
+  font-weight: 500;
+  color: var(--accent-bright);
+}
+.restore-path span { margin-inline: 0.3rem; }
+.restore-grid .step-list { margin: 0; gap: 1.25rem; }
+.restore-scope {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 1.6rem 0 0;
+  border-top: 1px solid var(--line-strong);
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.restore-scope dt { font-size: 1.05rem; font-weight: 600; }
+.restore-scope dd { margin: 0.45rem 0 0; color: #c4c8cf; }
+.site-footer { padding-inline: var(--gutter); }
+.studio-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.8rem 1rem 0;
+}
+.studio-switch .soft-btn { padding-inline: 0.3rem; }
+.studio-controls .ctrl-head, .offline-item-row, .corridor-meta, .sha-head { flex-wrap: wrap; }
+.studio-viewport .map-landmark-bar { flex-grow: 1; align-content: center; }
+.studio-viewport .map-landmark-bar > * { width: 100%; }
+.landmark-pills .lm-chip { flex: 1 1 auto; }
+.ctrl-head .ctrl-sub { overflow-wrap: anywhere; }
+.layer-tile { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.hero-lead { color: #c4c8cf; text-wrap: pretty; }
+@media (min-width: 1021px) {
+  /* Use one fixed aspect ratio on all four map layers so the route stays aligned. */
+  .map-canvas-wrap { aspect-ratio: 1.1; }
+  .map-canvas-wrap > * {
+    width: auto;
+    height: 100%;
+    aspect-ratio: 16 / 10;
+    inset: 0 auto 0 50%;
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 1090px) {
+  .nav-ver { display: none; }
+}
+@media (max-width: 1023px) {
+  .nav-shell { overflow: visible; border-radius: 24px; }
+  .nav-links { display: none; }
+  .menu-toggle { order: 2; margin-inline: 0.15rem; font-size: 0.9rem; }
+  .nav-right { margin-left: auto; }
+  .menu-toggle[aria-expanded="true"] + .nav-links {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    inset-inline: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0.6rem;
+    background: var(--bg-elev);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.36);
+    max-height: calc(100svh - 6rem);
+    overflow: auto;
+  }
+  .nav-links a { padding: 0.75rem; min-height: 50px; justify-content: center; font-size: 0.95rem; }
+  .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
+  .hero-text, .route-preview { width: 100%; max-width: 40rem; margin-inline: auto; }
+  .hero-title { max-width: none; }
+  .hero-line { display: inline-block; }
+  .hero-lead { max-width: none; }
+  .preview-map { aspect-ratio: 16 / 10; }
+  .restore-grid { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+  .restore-scope { gap: 1.2rem; }
+  .site-footer { flex-direction: column; text-align: center; }
+  .site-footer .footer-links { flex-wrap: wrap; justify-content: center; }
+  .install-reminder { display: block; margin: 0; text-align: center; }
+}
 @media (max-width: 1020px) {
-  .install-reminder { display: block; margin: 0; padding: 0; border: 0; background: transparent; text-align: center; }
-  .install-reminder strong { font-size: 0.92rem; }
-  .site-footer { padding-inline: 1.2rem; }
-  .site-footer .footer-links { justify-content: center; }
+  .studio-controls { border-top: 1px solid var(--line); }
+  .studio-stats-bar { display: none; }
+  .studio-viewport .map-landmark-bar { padding: 0.7rem 1rem; }
+  .studio-viewport .map-landmark-bar .telemetry-line { min-height: 2.8em; }
+  .studio-switch { border-top: 0; }
+  .layer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .studio-controls .layer-tile img { aspect-ratio: 16 / 10; }
+  .studio-controls .ctrl-group { border-bottom: none; }
+  .landmark-pills .lm-chip { padding-inline: 0.6rem; }
 }
-@media (max-width: 940px) {
-  .nav-links, .nav-ver { display: none; }
+@media (max-width: 720px) {
+  .nav-header { padding: 0.55rem var(--gutter); }
+  .nav-header .nav-shell { padding: 0.25rem 0.4rem 0.25rem 0.65rem; gap: 0.25rem; }
+  .hero { padding: 5.75rem 0 1.75rem; }
+  .hero-inner { gap: 1.7rem; }
+  .hero-title { font-size: clamp(2.1rem, 10.2vw, 3.3rem); }
+  .hero-line { display: block; }
+  .hero-lead { margin-top: 0.95rem; line-height: 1.65; }
+  .install-alert { font-size: 0.9rem; margin-top: 0.95rem; }
+  .hero-footnote { font-size: 0.8125rem; margin-top: 0.75rem; }
+  .hero-actions { margin-top: 1rem; }
+  .preview-info { padding: 0.75rem 1rem; }
+  .preview-info strong { font-size: 0.95rem; }
+  .preview-info .num { font-size: 0.82rem; }
+  .preview-info > span { font-size: 0.875rem; }
+  .section-header { margin-bottom: 1.15rem; }
+  .studio-topbar { padding: 0.75rem 1rem; gap: 0.35rem; }
+  .glider-seg button { padding-inline: 0.1rem; }
+  .layer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .studio-controls .layer-tile img { aspect-ratio: 16 / 6; }
+  .studio-controls .layer-tile span { text-align: center; }
+  .bento-card { gap: 1rem; padding: 1.12rem; }
+  .restore-scope { grid-template-columns: minmax(0, 1fr); }
+  .restore-scope dd { margin-top: 0.2rem; }
+  .restore-grid .step-list { gap: 1rem; }
+  .code-box-head { padding: 0.75rem; }
+  .code-box-head button { width: 100%; }
+  .code-pre { padding: 0.75rem; }
+  .feature-pills-list li { align-items: center; }
+  .dl-left, .dl-right { padding: 1.25rem 1.05rem; gap: 1rem; }
+  .install-detail, .install-reminder { margin: 0; }
+  .heatmap-card { padding: 0.85rem; }
+  .footer-links a { padding-inline: 0.25rem; }
 }
-@media (max-width: 430px) {
-  .nav-shell { gap: 0.25rem; }
-  .brand { gap: 0.35rem; font-size: 0.86rem; }
-  .pill-cta { font-size: 0.77rem; padding-inline: 0.7rem; }
-  .btn-hero-primary[data-release-download] { font-size: 0.875rem; padding-inline: 0.5rem; }
-  .install-alert { padding: 0.8rem 0.9rem; }
+@media (max-width: 450px) {
+  .brand { gap: 0.35rem; font-size: 0.875rem; }
+  .pill-cta { padding-inline: 0.75rem; }
+  .menu-toggle { font-size: 0.85rem; margin-inline: 0; }
+  .landmark-pills { display: grid; gap: 0.35rem; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .landmark-pills > .lm-chip { grid-column: span 2; padding-inline: 0.1rem; }
+  .landmark-pills > .lm-chip:nth-child(n+4) { grid-column: span 3; }
+  .studio-readout { font-size: 0.8125rem; }
+  .studio-switch, .ctrl-group, .studio-viewport .map-landmark-bar, .studio-topbar { padding-inline: 0.75rem; }
+  .spec-line span:last-child { margin-left: 0; overflow-wrap: anywhere; }
+  .stat-row { grid-template-columns: minmax(0, 1fr); text-align: start; }
+  .stat-row > div { display: flex; align-items: baseline; justify-content: space-between; }
+  .stat-v { font-size: 1rem; }
+  .compare-tag { padding: 0.25rem 0.5rem; }
+  .brand-icon { width: 22px; height: 22px; }
+  .hero-actions a, .btn-hero-primary { font-size: 0.875rem; padding-inline: 0.15rem; }
+  .heatmap-card .ctrl-btn-row { display: grid; }
+  .heatmap-top { min-height: 5em; }
 }
 @media (max-width: 350px) {
-  .brand span { display: none; }
-  .install-alert strong { font-size: 0.92rem; }
+  .brand { font-size: 0.8125rem; }
+  .pill-cta { padding-inline: 0.5rem; }
+  .nav-header .nav-shell { gap: 0.1rem; }
+  .hero-footnote { font-size: 0.8125rem; }
+  .hero-actions { grid-template-columns: minmax(0, 1fr); }
+  .ctrl-head, .ctrl-sub { font-size: 0.8125rem; }
+  .studio-controls .soft-btn { padding-inline: 0.4rem; }
+  .restore-path span { margin-inline: 0.1rem; }
 }

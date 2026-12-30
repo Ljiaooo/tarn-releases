@@ -2,23 +2,22 @@
   "appName": "山迹 · Tarn",
   "version": "0.1.5",
   "tag": "v0.1.5",
-  "versionCode": 2018,
+  "versionCode": 2019,
   "releasedAt": "2026-12-30",
   "platform": "Android 7.0+ (arm64-v8a)",
   "apkFileName": "tarn-v0.1.5-android-arm64-v8a.apk",
-  "apkSizeMb": "43.7 MB",
-  "apkSizeBytes": 45828621,
-  "sha256": "ebba7b58e5f48b07a078750758f89115b1e36ee165e944f83065c7fe84717aa5",
+  "apkSizeMb": "43.8 MB",
+  "apkSizeBytes": 45902349,
+  "sha256": "91337768f54c65496c3e84266e35538486946e9787f3cccd3e732a44f83b0d6f",
   "downloadUrl": "https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.5/tarn-v0.1.5-android-arm64-v8a.apk",
   "latestDownloadUrl": "https://github.com/Ljiaooo/tarn-releases/releases/latest/download/tarn-v0.1.5-android-arm64-v8a.apk",
   "checksumsUrl": "https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.5/SHA256SUMS.txt",
   "releaseUrl": "https://github.com/Ljiaooo/tarn-releases/releases/tag/v0.1.5",
   "issuesUrl": "https://github.com/Ljiaooo/tarn-releases/issues",
   "changelog": [
-    "修复记录途中罗盘停转、定位跳点连线等问题，定位中断或写入异常时会提示。",
-    "优化长轨迹、海拔剖面和山记的加载与滑动，轨迹和山记封面的等高线随缩放调整疏密。",
-    "改善离线地图暂停续传和补下载，减少误删已下载地图的风险。",
-    "照片批量导入可查看进度并随时停止，已导入的照片会保留。",
-    "改善路线导入和分享，修复部分航点照片、分段用时及海报比例异常。"
+    "在「设置」中新增「从备份恢复」。换机时可以导入山迹 v0.1.5 导出的 ZIP，恢复山记、计划路线、航点、留影和封面。",
+    "恢复前先检查文件，列出可新增和将跳过的内容。重复记录保留本机版本，已有偏好设置不会被覆盖。",
+    "优化长轨迹与海拔剖面的加载和滑动，轨迹与山记封面的等高线随缩放调整疏密。",
+    "改善离线地图续传和定位异常提醒。批量导入相册照片时可查看进度、随时停止，并保留已完成的照片。"
   ]
 }
