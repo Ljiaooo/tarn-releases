@@ -2,22 +2,21 @@
   "appName": "山迹 · Tarn",
   "version": "0.1.5",
   "tag": "v0.1.5",
-  "versionCode": 2019,
+  "versionCode": 2020,
   "releasedAt": "2026-12-30",
   "platform": "Android 7.0+ (arm64-v8a)",
   "apkFileName": "tarn-v0.1.5-android-arm64-v8a.apk",
-  "apkSizeMb": "43.8 MB",
-  "apkSizeBytes": 45902349,
-  "sha256": "91337768f54c65496c3e84266e35538486946e9787f3cccd3e732a44f83b0d6f",
+  "apkSizeMb": "44.0 MB",
+  "apkSizeBytes": 46156301,
+  "sha256": "c7da86d2f69551f1e69ea4b74d9b21368a806b43db4dcd1cb6857490082573dd",
   "downloadUrl": "https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.5/tarn-v0.1.5-android-arm64-v8a.apk",
   "latestDownloadUrl": "https://github.com/Ljiaooo/tarn-releases/releases/latest/download/tarn-v0.1.5-android-arm64-v8a.apk",
   "checksumsUrl": "https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.5/SHA256SUMS.txt",
   "releaseUrl": "https://github.com/Ljiaooo/tarn-releases/releases/tag/v0.1.5",
   "issuesUrl": "https://github.com/Ljiaooo/tarn-releases/issues",
   "changelog": [
-    "在「设置」中新增「从备份恢复」。换机时可以导入山迹 v0.1.5 导出的 ZIP，恢复山记、计划路线、航点、留影和封面。",
-    "恢复前先检查文件，列出可新增和将跳过的内容。重复记录保留本机版本，已有偏好设置不会被覆盖。",
-    "优化长轨迹与海拔剖面的加载和滑动，轨迹与山记封面的等高线随缩放调整疏密。",
-    "改善离线地图续传和定位异常提醒。批量导入相册照片时可查看进度、随时停止，并保留已完成的照片。"
+    "轨迹和山记的地图封面、预览图会按显示大小和地图范围调整等高线疏密。看全程时线条更疏，放大查看时保留地形细节。",
+    "点开地图上的航点即可看大图，左右滑动切换照片，轻点可全屏查看。附近的本地照片会提前加载，减少等待。",
+    "从航点或轨迹上起手也能拖动和双指缩放地图。单击航点时保留当前缩放和方向。"
   ]
 }

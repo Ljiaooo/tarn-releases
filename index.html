@@ -16,9 +16,9 @@
   <link rel="canonical" href="https://ljiaooo.github.io/tarn-releases/">
   <link rel="icon" type="image/svg+xml" href="assets/tarn-icon.svg">
   <link rel="stylesheet" href="font.css">
-  <link rel="stylesheet" href="styles.css?v=2019.1">
+  <link rel="stylesheet" href="styles.css?v=2020.0">
   <script src="track-data.js" defer></script>
-  <script src="app.js?v=2019.1" defer></script>
+  <script src="app.js?v=2020.0" defer></script>
   <noscript><style>
     [data-reveal] { opacity: 1; transform: none; filter: none; }
     [data-copy-target], .studio-controls, .map-landmark-bar, .ctrl-btn-row, .compare-knob,
@@ -51,7 +51,7 @@
         <a href="#download" data-nav="download">安装说明</a>
       </nav>
       <div class="nav-right">
-        <span class="nav-ver num" id="nav-ver">v0.1.5 · 构建 2019</span>
+        <span class="nav-ver num" id="nav-ver">v0.1.5 · 构建 2020</span>
         <a class="pill-cta" data-release-download data-release-label="short" aria-describedby="install-warning" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.5/tarn-v0.1.5-android-arm64-v8a.apk">下载 v0.1.5</a>
       </div>
       <div class="nav-progress" id="nav-progress" aria-hidden="true"></div>
@@ -81,11 +81,14 @@
             <a class="btn-hero-primary" data-release-download aria-describedby="install-warning" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.5/tarn-v0.1.5-android-arm64-v8a.apk">下载 Android v0.1.5</a>
             <a class="btn-hero-ghost" href="#restore">换机与恢复</a>
           </div>
-          <p class="hero-footnote num" id="hero-footnote">Android 7.0+ (arm64-v8a) · 43.8 MB</p>
+          <p class="hero-footnote num" id="hero-footnote">Android 7.0+ (arm64-v8a) · 44.0 MB</p>
         </div>
         <a href="#studio" class="route-preview" aria-label="查看武功山反穿示例，体验沿线海拔与地形图联动">
           <div class="preview-map">
-            <img src="assets/wugongshan_journal_card.jpg" width="800" height="500" alt="武功山反穿示例的地形图" fetchpriority="high">
+            <picture>
+              <source media="(max-width: 560px), (min-width: 1024px) and (max-width: 1199px)" type="image/webp" srcset="assets/wugongshan_cover_100.webp">
+              <img src="assets/wugongshan_journal_card.jpg" width="800" height="500" alt="武功山反穿示例的地形图" fetchpriority="high">
+            </picture>
             <svg viewBox="0 0 1440 900" aria-hidden="true">
               <path id="preview-line" d="M699.3 122.8L705.5 125L710.9 127.6L716.9 129.7L723.3 129.8L728.9 126.9L734.3 124.5L740.7 125.6L746.7 127.9L751.9 125.5L758 123.8L764.4 123.1L769 123.6L769.5 126.5L774.4 126.1L778.3 124.4L784 123.7L789.9 123.8L793.7 125L798.4 123.7L803.5 122L807.1 123.3L811.5 120.6L815.7 118.1L818.1 117L822.4 115.1L824.2 110L828.5 107.2L832 105.1L834.2 102.3L835.6 100.5L838.3 98.2L839.8 94.7L842.8 94.7L847.8 95.8L853 96.7L858.2 98.9L864.3 100.7L869.7 104.6L874.8 107.9L876.2 112.3L880.9 116.5L886.7 119.7L891.7 123.4L892.5 129.6L893.7 134.5L892.1 139.2L894.5 141.2L899.1 142.5L899.1 148.7L899.6 154.9L898.4 161L896.7 165.3L892.7 168.5L888.1 172.9L885.3 178.3L885.5 183.9L887.6 189.5L891.8 193.1L890.6 197.6L892.7 202.5L897.7 206.5L897.8 212.2L897.2 218.5L898.7 220.7L892.6 222.3L888.6 225.5L891 231.2L888.6 236.7L884.3 241.1L884.1 245.8L880.7 250.1L876.2 254.6L873.1 259.8L871.2 266.1L871.4 272.6L870.1 278.5L868.9 284.7L867.9 290.5L869.3 296.7L868.7 303.2L869.6 309.3L873 314.7L873.9 320.5L870.8 326.1L865.9 329.3L862 332.6L858.2 337.8L855.3 343.7L855.4 350.1L853.6 356.2L852.1 362L854.2 367.8L858.6 371.5L859.8 376.3L862.7 381.6L865.3 386.6L869.3 390.3L872.5 395.4L877.9 398.6L883.4 401.6L887.8 403.1L892 406L893 412L894.7 417.7L895.9 421.7L895.5 427.9L895.7 434L895.1 439.7L895.3 445.6L890.7 449.3L886.6 451.8L885.1 457.5L884.4 463.7L883.6 469.4L883.1 475.5L883.3 481.7L881.2 486.9L881.9 491.4L884 496.8L882.6 501.6L878.7 506.3L873.9 507.8L868.7 510.4L865.7 516.2L862 521.3L858.5 526.1L857.1 529.9L854.3 535.1L852.5 541.2L849.3 546.2L844.4 549.9L840.8 555.3L839 561.4L837.1 566.9L836.6 573.2L836 579.2L832.5 584.3L831.1 590L831.4 595.9L831.2 601.4L832.2 607.6L829.8 613L828.3 618.4L824.2 622.8L818.1 625.1L815.2 630.6L810.5 631.5L804.8 631.6L798.6 632.3L792.9 631.8L787.5 635.3L782 638.5L775.7 638.6L769.6 638.8L766.1 640.8L764.3 646.5L762.4 652.1L760.2 657.3L759.2 662.8L755.9 666.4L756.8 672L755.4 677.1L754.4 683.2L752.8 687.2L752.1 688.1L751.4 692.7L747.1 695.5L740.8 697L735.7 700.6L732.4 702.4L728.7 705L725.6 711L725.2 715.9L723.6 722.1L720.7 728.1L718.1 733.5L714.4 737.5L713 744L713.1 749.7L714.8 755.6L715.4 762.2L716.4 766.2L717 772.7L715.7 778.8L713.9 784.9L712.6 791L710.7 796.8L711.6 794.1L713 792.4L712.6 789.9L714.3 789.7L709.4 791.7L703.6 794L701.9 799.4L699.8 802.4L698.3 807.1L697.2 802.7L692.9 799.9L689.9 796.7L686.3 792.7L680.4 790.9L676 787.8L675.9 782.6L680.2 778.2L686.2 777.3L691.2 777.6L693.7 773.7L688 771.7L683.9 766.7L679.4 764.5L678.2 767.7L673.5 766.3L668.7 764.8L664 763.6L659.9 762.7L662.1 760.6L658.2 761L662.2 757.9L665.1 752.9L670.3 750L669.6 744.6L667.8 739.7L666.1 737.6L669.6 732.9L674.1 732.7L675.4 733.8L675.2 729.4L678.6 728.1L677.9 722.1L675 718.4L669.9 715.3L665.9 711.7L660.7 714.9L656.9 711.8L656.8 707L655.9 703.7L651.2 699.2L646.1 695.4L640.3 692.4L634.7 689.2L628.5 690.4L622.3 691.3L615.8 692.1L609.3 692.5L603.4 691.1L597.5 688.5L592.1 685.2L586.4 683.1L581.8 683.9L576.7 686.1L570.9 685.7L564.9 683.6L558.7 684.9L553.1 685.4L548.2 682.7L544.9 679.1L541.4 676L540.7 670.6L539.7 665.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
               <use href="#preview-line" stroke="#fff" stroke-width="13"/>
@@ -401,13 +404,16 @@
           <article class="bento-card bento-span-6" data-specular data-reveal>
             <div>
             <h3 class="bento-title">把沿途留影放进山记</h3>
-            <p class="bento-copy">批量导入照片时可查看进度，随时停止。用留影做封面，也可切回地形图。轨迹和山记封面的等高线会随地图缩放调整疏密。</p>
+            <p class="bento-copy">用留影做封面，也可切回地形图。封面和预览图会随显示大小和地图范围调整等高线疏密。点开航点可看大图，左右滑动切换照片。</p>
             </div>
 
             <div class="journal-showcase">
               <div class="journal-cover-frame">
                 <div class="journal-cover-layer" id="jcover-topo">
-                  <img loading="lazy" decoding="async" src="assets/wugongshan_journal_card.jpg" alt="武功山反穿 2D 实景地形封面" width="800" height="500">
+                  <picture>
+                    <source media="(max-width: 560px), (min-width: 1024px) and (max-width: 1199px)" type="image/webp" srcset="assets/wugongshan_cover_100.webp">
+                    <img loading="lazy" decoding="async" src="assets/wugongshan_journal_card.jpg" alt="武功山反穿示例的地形封面" width="800" height="500">
+                  </picture>
                   <svg viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
                     <use href="#preview-line" stroke="#fff" stroke-width="9"/>
                   <use href="#preview-line" stroke="#d95a1e" stroke-width="5"/>
@@ -686,19 +692,18 @@
           <div class="download-grid">
             <div class="dl-left">
               <h2 class="dl-heading" id="sec-download">下载山迹</h2>
-              <p class="dl-ver-line num" id="rel-ver-line">v0.1.5（构建 2019） · 更新于 2026-12-30</p>
+              <p class="dl-ver-line num" id="rel-ver-line">v0.1.5（构建 2020） · 更新于 2026-12-30</p>
               <div class="install-alert install-detail" id="install-detail" role="note">
-                <span>支持全新安装。已安装 v0.1.5 正式版（构建 2018）可直接覆盖更新，保留本机的山记、路线、照片和离线地图。</span>
+                <span>支持全新安装。已安装 v0.1.5 正式版（构建 2018、2019）可直接覆盖更新，保留本机的山记、路线、照片和离线地图。</span>
                 <strong>v0.1.4 及更早版本不兼容，请勿卸载旧版。</strong>
                 <span>旧版签名不同，无法直接覆盖。卸载会删除应用内数据。</span>
                 <a href="https://github.com/Ljiaooo/tarn-releases/releases/tag/v0.1.4">查看 v0.1.4 历史发布</a>
               </div>
               <h3 class="dl-note">本次更新</h3>
               <ul class="changelog" id="rel-changelog">
-                <li>在「设置」中新增「从备份恢复」。换机时可以导入山迹 v0.1.5 导出的 ZIP，恢复山记、计划路线、航点、留影和封面。</li>
-                <li>恢复前先检查文件，列出可新增和将跳过的内容。重复记录保留本机版本，已有偏好设置不会被覆盖。</li>
-                <li>优化长轨迹与海拔剖面的加载和滑动，轨迹与山记封面的等高线随缩放调整疏密。</li>
-                <li>改善离线地图续传和定位异常提醒。批量导入相册照片时可查看进度、随时停止，并保留已完成的照片。</li>
+                <li>轨迹和山记的地图封面、预览图会按显示大小和地图范围调整等高线疏密。看全程时线条更疏，放大查看时保留地形细节。</li>
+                <li>点开地图上的航点即可看大图，左右滑动切换照片，轻点可全屏查看。附近的本地照片会提前加载，减少等待。</li>
+                <li>从航点或轨迹上起手也能拖动和双指缩放地图。单击航点时保留当前缩放和方向。</li>
               </ul>
             </div>
 
@@ -714,7 +719,7 @@
                 </div>
                 <div class="spec-line">
                   <span>版本与体积</span>
-                  <span class="num" id="rel-size-vc">43.8 MB · versionCode 2019</span>
+                  <span class="num" id="rel-size-vc">44.0 MB · versionCode 2020</span>
                 </div>
                 <div class="spec-line">
                   <span>安装前</span>
@@ -734,7 +739,7 @@
                   <span>SHA-256 校验码</span>
                   <button type="button" class="soft-btn" id="btn-copy-sha" data-copy-target="rel-sha">复制校验码</button>
                 </div>
-                <code class="sha-val" id="rel-sha">91337768f54c65496c3e84266e35538486946e9787f3cccd3e732a44f83b0d6f</code>
+                <code class="sha-val" id="rel-sha">c7da86d2f69551f1e69ea4b74d9b21368a806b43db4dcd1cb6857490082573dd</code>
               </div>
 
               <div class="dl-secondary-links">
