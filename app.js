@@ -871,7 +871,7 @@
   // ===========================================================================
   function applyReleaseMetadata(meta) {
     // 同一发布标签可能替换安装包。旧清单或残缺的请求结果不能覆盖页面内的完整版本信息。
-    const currentBuild = 2020;
+    const currentBuild = 2021;
     const releaseBase = 'https://github.com/Ljiaooo/tarn-releases/releases/';
     if (!meta || !Number.isInteger(meta.versionCode) || meta.versionCode < currentBuild ||
         !/^v\d+\.\d+\.\d+$/.test(meta.tag) || meta.tag !== 'v' + meta.version ||

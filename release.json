@@ -2,21 +2,21 @@
   "appName": "山迹 · Tarn",
   "version": "0.1.5",
   "tag": "v0.1.5",
-  "versionCode": 2020,
+  "versionCode": 2021,
   "releasedAt": "2026-12-30",
   "platform": "Android 7.0+ (arm64-v8a)",
   "apkFileName": "tarn-v0.1.5-android-arm64-v8a.apk",
   "apkSizeMb": "44.0 MB",
   "apkSizeBytes": 46156301,
-  "sha256": "c7da86d2f69551f1e69ea4b74d9b21368a806b43db4dcd1cb6857490082573dd",
+  "sha256": "60b02ef5458467b61d454a5e42db68ce2e29d7ff005144bed34380ee0a1acd78",
   "downloadUrl": "https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.5/tarn-v0.1.5-android-arm64-v8a.apk",
   "latestDownloadUrl": "https://github.com/Ljiaooo/tarn-releases/releases/latest/download/tarn-v0.1.5-android-arm64-v8a.apk",
   "checksumsUrl": "https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.5/SHA256SUMS.txt",
   "releaseUrl": "https://github.com/Ljiaooo/tarn-releases/releases/tag/v0.1.5",
   "issuesUrl": "https://github.com/Ljiaooo/tarn-releases/issues",
   "changelog": [
-    "轨迹和山记的地图封面、预览图会按显示大小和地图范围调整等高线疏密。看全程时线条更疏，放大查看时保留地形细节。",
-    "点开地图上的航点即可看大图，左右滑动切换照片，轻点可全屏查看。附近的本地照片会提前加载，减少等待。",
-    "从航点或轨迹上起手也能拖动和双指缩放地图。单击航点时保留当前缩放和方向。"
+    "在主地图和全屏轨迹上轻点航点，抬手就能看到描述，无需等待照片加载。",
+    "快速点选相邻航点可直接切换详情。双击航点不会放大地图，双击空白区域仍可放大。",
+    "从航点上起手拖动地图或双指缩放时，不会误开航点详情。"
   ]
 }
