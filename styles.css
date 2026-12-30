@@ -2025,3 +2025,47 @@ input:focus-visible,
     transition: none !important;
   }
 }
+
+/* Installation compatibility — visible before the main download actions. */
+.install-alert {
+  margin: 1.4rem 0 0;
+  max-width: 100%;
+  padding: 0.85rem 1.15rem;
+  border-radius: 16px;
+  border: 1px solid rgba(230, 122, 60, 0.36);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.install-alert strong,
+.install-alert span { display: block; }
+.install-alert strong { color: var(--accent-bright); font-size: 1rem; }
+.install-alert span { margin-top: 0.25rem; }
+.install-alert a { display: inline-block; margin-top: 0.4rem; color: var(--accent-bright); text-decoration: underline; text-underline-offset: 0.2em; }
+.install-alert + .hero-actions { margin-top: 1.25rem; }
+.install-detail { margin: 0; }
+.install-reminder { display: none; }
+.sha-val { white-space: normal; overflow-wrap: anywhere; line-height: 1.55; }
+[data-release-download] { text-align: center; line-height: 1.45; }
+@media (max-width: 1020px) {
+  .install-reminder { display: block; margin: 0; padding: 0; border: 0; background: transparent; text-align: center; }
+  .install-reminder strong { font-size: 0.92rem; }
+  .site-footer { padding-inline: 1.2rem; }
+  .site-footer .footer-links { justify-content: center; }
+}
+@media (max-width: 940px) {
+  .nav-links, .nav-ver { display: none; }
+}
+@media (max-width: 430px) {
+  .nav-shell { gap: 0.25rem; }
+  .brand { gap: 0.35rem; font-size: 0.86rem; }
+  .pill-cta { font-size: 0.77rem; padding-inline: 0.7rem; }
+  .btn-hero-primary[data-release-download] { font-size: 0.875rem; padding-inline: 0.5rem; }
+  .install-alert { padding: 0.8rem 0.9rem; }
+}
+@media (max-width: 350px) {
+  .brand span { display: none; }
+  .install-alert strong { font-size: 0.92rem; }
+}

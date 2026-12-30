@@ -824,18 +824,20 @@
   // ===========================================================================
   function applyReleaseMetadata(meta) {
     if (!meta || typeof meta !== 'object') return;
+    // Ignore a cached pre-signature-change manifest during a deployment.
+    if (/^v0\.1\.[0-4]$/.test(meta.tag)) return;
     document.querySelectorAll('[data-release-download]').forEach((a) => {
       if (meta.downloadUrl) a.setAttribute('href', meta.downloadUrl);
       if (a.dataset.releaseLabel === 'short' && meta.tag) {
-        a.textContent = `下载 ${meta.tag}`;
+        a.textContent = `下载 ${meta.tag} · 仅全新安装`;
       } else if (meta.tag) {
-        a.textContent = `下载 Android 安装包 (${meta.tag})`;
+        a.textContent = `下载 Android ${meta.tag} · 仅全新安装`;
       }
     });
 
     const map = {
       'nav-ver': meta.tag || '',
-      'hero-footnote': `${meta.platform || 'Android 7.0+ (arm64-v8a)'} · ${meta.apkSizeMb || '42.5 MB'} · 覆盖安装保留本地数据`,
+      'hero-footnote': `${meta.platform || 'Android 7.0+ (arm64-v8a)'} · ${meta.apkSizeMb || ''} · 仅全新安装`,
       'rel-ver-line': `当前版本 ${meta.tag || ''} · 更新于 ${meta.releasedAt || ''}`,
       'rel-filename': meta.apkFileName || '',
       'rel-platform': meta.platform || '',

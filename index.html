@@ -7,9 +7,10 @@
   <meta name="description" content="山迹 · Tarn 是一款纯本地离线优先的 Android 户外徒步轨迹导航与记录应用：真实地形等高线、离线缓存、偏航预警与山记归档。">
   <link rel="icon" type="image/svg+xml" href="assets/tarn-icon.svg">
   <link rel="stylesheet" href="font.css">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=015-install">
   <script src="track-data.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=015-install" defer></script>
+  <noscript><style>[data-reveal]{opacity:1;transform:none;filter:none}</style></noscript>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">跳至正文</a>
@@ -29,8 +30,8 @@
         <a href="#download" data-nav="download">下载安装</a>
       </nav>
       <div class="nav-right">
-        <span class="nav-ver num" id="nav-ver">v0.1.4</span>
-        <a class="pill-cta" data-release-download data-release-label="short" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.4/tarn-v0.1.4-android-arm64-v8a.apk">下载 v0.1.4</a>
+        <span class="nav-ver num" id="nav-ver">v0.1.5</span>
+        <a class="pill-cta" data-release-download data-release-label="short" aria-describedby="install-warning" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.5/tarn-v0.1.5-android-arm64-v8a.apk">下载 v0.1.5 · 仅全新安装</a>
       </div>
       <div class="nav-progress" id="nav-progress" aria-hidden="true"></div>
     </div>
@@ -55,17 +56,16 @@
         </h1>
 
         <p class="hero-lead" data-reveal style="--delay: 170ms">
-          山迹 · Tarn 是一款纯本地离线运行的户外徒步导航与记录应用。高对比地形等高线、防误报偏航指引与自动落点山记，不设账号，不传云端。
+          山迹 · Tarn 是一款离线优先的徒步应用，可以查看等高线、沿路线行进、记录山记。无需注册，记录保存在本机。
         </p>
 
+        <p class="install-alert" id="install-warning"><strong>不能覆盖升级，请勿卸载旧版</strong><span>已安装山迹的用户请继续使用旧版，以免丢失本地数据。</span></p>
         <div class="hero-actions" data-reveal style="--delay: 250ms">
-          <a class="btn-hero-primary" data-release-download href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.4/tarn-v0.1.4-android-arm64-v8a.apk">下载 Android 安装包 (v0.1.4)</a>
+          <a class="btn-hero-primary" data-release-download aria-describedby="install-warning" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.5/tarn-v0.1.5-android-arm64-v8a.apk">下载 Android v0.1.5 · 仅全新安装</a>
           <a class="btn-hero-ghost" href="#sources">图源配置教程</a>
         </div>
 
-        <p class="hero-footnote num" id="hero-footnote" data-reveal style="--delay: 320ms">
-          Android 7.0+ (arm64-v8a) · 43.4 MB · 覆盖安装保留本地数据
-        </p>
+        <p class="hero-footnote num" id="hero-footnote" data-reveal style="--delay: 320ms">Android 7.0+ (arm64-v8a) · 43.7 MB · 仅全新安装</p>
       </div>
     </section>
 
@@ -78,7 +78,7 @@
           <div class="studio-topbar">
             <span class="studio-route-badge">
               <span class="live-pulse" aria-hidden="true"></span>
-              <span class="num">武功山反穿实测轨迹 · 23.67 km · +2,279 m · 9,150 点</span>
+              <span class="num">武功山反穿（示例） · 23.67 km · +2,279 m · 9,150 点</span>
             </span>
             <span class="studio-readout num" id="wb-meta-readout">档案暖纸 · 等高线 50m · 透明度 50% · 山影 50%</span>
           </div>
@@ -201,7 +201,7 @@
                 </div>
                 <label class="offline-toggle">
                   <input type="checkbox" id="wb-offline-only">
-                  <span>仅加载已下载离线地图（严格零流量）</span>
+                  <span>仅使用已下载的离线底图</span>
                 </label>
               </div>
             </div>
@@ -217,7 +217,7 @@
       <div class="wrap">
         <div class="section-header" data-reveal>
           <h2 class="section-title" id="sec-compare">把真实地貌，提炼成一眼可读的等高线。</h2>
-          <p class="section-desc">左右拖动中轴，对照武功山反穿同一区域的航拍卫星实景与档案暖纸地形图。夜间省电界面默认搭配亮色暖纸底图，强光下也无需费力辨认坡度与山脊。</p>
+          <p class="section-desc">左右拖动中轴，对照武功山反穿示例路线同一区域的航拍卫星实景与档案暖纸地形图。夜间省电界面默认搭配亮色暖纸底图，强光下也无需费力辨认坡度与山脊。</p>
         </div>
 
         <div class="compare-stage" id="compare-stage" style="--split: 52%" data-reveal>
@@ -347,7 +347,7 @@
               <div class="offline-item">
                 <div class="offline-item-row">
                   <strong>离线模式隔离</strong>
-                  <span>严格零外部请求</span>
+                  <span>导航底图只读本地</span>
                 </div>
               </div>
             </div>
@@ -380,7 +380,7 @@
               </div>
               <div class="journal-footer">
                 <div>
-                  <strong>武功山反穿 · 龙山村至正门</strong>
+                  <strong>武功山反穿（示例） · 龙山村至正门</strong>
                   <span class="num">23.67 km · +2,279 m · 最高 1,919 m</span>
                 </div>
                 <div class="ctrl-btn-row" role="group" aria-label="切换山记封面样式">
@@ -395,7 +395,7 @@
           <article class="bento-card bento-span-6" data-specular data-reveal style="--delay: 80ms">
             <div>
               <h3 class="bento-title">真实遥测，数据归你所有</h3>
-              <p class="bento-copy">气压计融合真实海拔、硬件磁力计指南针与可拖动三档遥测仪表；分享导出默认保护隐私，全部记录随时整机打包带走。</p>
+              <p class="bento-copy">查看海拔和行进方向，按需展开仪表盘。分享时默认隐藏起终点，也能将山记与照片备份到本地。</p>
             </div>
 
             <div class="telemetry-strip num" aria-label="气压计海拔与指南针仪器示例">
@@ -433,11 +433,11 @@
               </li>
               <li>
                 <strong>GPX / KMZ 与 6 套海报</strong>
-                <span>默认隐藏起终点 300 m 保护住址</span>
+                <span>默认隐藏起终点附近 300 米</span>
               </li>
               <li>
-                <strong>整机本地 .zip 备份</strong>
-                <span>无账号无追踪，覆盖升级无缝保留</span>
+                <strong>本地 ZIP 备份</strong>
+                <span>单独保存山记、路线及相关照片</span>
               </li>
             </ul>
           </article>
@@ -446,7 +446,7 @@
           <article class="bento-card bento-span-12" data-specular data-reveal>
             <div class="heatmap-split">
               <div>
-                <h3 class="bento-title">近 26 周徒步热力图</h3>
+                <h3 class="bento-title">近 26 周徒步热力图（示例）</h3>
                 <p class="bento-copy">按日历周安静记录每一次出发的里程与累计爬升（以下展示示例年度数据）。</p>
                 <div class="stat-row num">
                   <div>
@@ -454,11 +454,11 @@
                     <span class="stat-v">156.2 km</span>
                   </div>
                   <div>
-                    <span class="stat-k">累计爬升</span>
+                    <span class="stat-k">累计爬升（示例）</span>
                     <span class="stat-v">+8,737 m</span>
                   </div>
                   <div>
-                    <span class="stat-k">活跃天数</span>
+                    <span class="stat-k">活跃天数（示例）</span>
                     <span class="stat-v">12 天</span>
                   </div>
                 </div>
@@ -466,7 +466,7 @@
 
               <div class="heatmap-card">
                 <div class="heatmap-top">
-                  <strong>活动强度分布</strong>
+                  <strong>活动强度分布（示例）</strong>
                   <span class="num" id="heatmap-detail">2026-12-19 · 23.67 km · 爬升 +2279 m（武功山反穿）</span>
                 </div>
                 <div class="heatmap-grid" id="heatmap-grid" aria-hidden="true"></div>
@@ -614,14 +614,19 @@
           <div class="download-grid">
             <div class="dl-left">
               <h2 class="dl-heading" id="sec-download">下载山迹，轻装进山<span class="dl-punct">。</span></h2>
-              <p class="dl-ver-line num" id="rel-ver-line">当前版本 v0.1.4 · 更新于 2026-12-30</p>
-              <p class="dl-note">纯净对外正式版无预置演示轨迹与内置第三方图源；沿用同一包名与签名，覆盖安装自动保留此前已下载的离线地图、计划路线与山记留影。</p>
+              <p class="dl-ver-line num" id="rel-ver-line">当前版本 v0.1.5 · 更新于 2026-12-30</p>
+              <div class="install-alert install-detail" id="install-detail" role="note">
+                <strong>不能覆盖升级，请勿卸载旧版</strong>
+                <span>本次安装包更换了签名。已安装 v0.1.4 或更早版本的用户，请继续使用旧版。卸载会删除本机保存的路线、山记、照片和离线地图。</span>
+                <a href="https://github.com/Ljiaooo/tarn-releases/releases/tag/v0.1.4">查看 v0.1.4 历史发布</a>
+              </div>
+              <p class="dl-note">仅适用于尚未安装山迹的设备。正式版不含示例轨迹或预设在线图源。</p>
               <ul class="changelog" id="rel-changelog">
-                <li>山记运动分析全面升级：新增移动用时（对比总用时）、平均配速、爬升速率（VAM m/h）、最快速度与最大坡度等核心指标；数据剖面支持按需勾选叠加「速度曲线」「坡度曲线」「气压曲线」联动滑动查看。</li>
-                <li>轨迹热力着色与每公里分段（Splits）：2D 地形图与全屏互动地图均支持切换「经典轨迹 / 速度热力 / 坡度热力 / 海拔渐变」；新增可折叠的每公里分段表，点击分段即可在地图与剖面图同步高亮该路段。</li>
-                <li>互动地图航点点选与等高线自适应缩放升级：修复地图选中航点时的坐标偏移与重复橙色标点问题，点选航点居中稳固锚定；等高线新增随缩放层级自动调节疏密，缩小时逐级放宽等高距告别拥挤；沿途留影点升级为独立可点击相片标记。</li>
-                <li>航点交互与视觉细节打磨：航点带图时不再额外叠加多余红点；航点选中改为中性底色与左侧重点色竖条，首次点击就地展开备注与占满列宽的高清实拍图（多图支持横滑），再次点击该行即可收起；编辑统一由右侧笔状图标触发，移除重复入口并同步至山记页「沿途航点」。</li>
-                <li>优化航点空图框提示文案为「点击添加航点实拍图」并留足边距，同时优化小屏手机航点详情底部按钮排布，单行展示不折行。</li>
+                <li>修复记录途中罗盘停转、定位跳点连线等问题，定位中断或写入异常时会提示。</li>
+                <li>优化长轨迹、海拔剖面和山记的加载与滑动，轨迹和山记封面的等高线随缩放调整疏密。</li>
+                <li>改善离线地图暂停续传和补下载，减少误删已下载地图的风险。</li>
+                <li>照片批量导入可查看进度并随时停止，已导入的照片会保留。</li>
+                <li>改善路线导入和分享，修复部分航点照片、分段用时及海报比例异常。</li>
               </ul>
             </div>
 
@@ -629,7 +634,7 @@
               <div class="spec-box">
                 <div class="spec-line">
                   <span>安装包</span>
-                  <span class="num" id="rel-filename">tarn-v0.1.4-android-arm64-v8a.apk</span>
+                  <span class="num" id="rel-filename">tarn-v0.1.5-android-arm64-v8a.apk</span>
                 </div>
                 <div class="spec-line">
                   <span>适用设备</span>
@@ -637,7 +642,7 @@
                 </div>
                 <div class="spec-line">
                   <span>版本与体积</span>
-                  <span class="num" id="rel-size-vc">43.4 MB · versionCode 2017</span>
+                  <span class="num" id="rel-size-vc">43.7 MB · versionCode 2018</span>
                 </div>
                 <div class="spec-line">
                   <span>iOS 状态</span>
@@ -645,19 +650,20 @@
                 </div>
               </div>
 
-              <a class="btn-hero-primary" style="width: 100%;" data-release-download href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.4/tarn-v0.1.4-android-arm64-v8a.apk">下载 Android 安装包 (v0.1.4)</a>
+              <p class="install-alert install-reminder" aria-hidden="true"><strong>不能覆盖升级，请勿卸载旧版</strong></p>
+              <a class="btn-hero-primary" style="width: 100%;" data-release-download aria-describedby="install-detail" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.5/tarn-v0.1.5-android-arm64-v8a.apk">下载 Android v0.1.5 · 仅全新安装</a>
 
               <div class="sha-card">
                 <div class="sha-head">
                   <span>SHA-256 校验码</span>
                   <button type="button" class="soft-btn" id="btn-copy-sha">复制校验码</button>
                 </div>
-                <code class="sha-val" id="rel-sha">af59e786960e69408021fff05860e3719011a41f27329426e3d978a8c1ea3431</code>
+                <code class="sha-val" id="rel-sha">ebba7b58e5f48b07a078750758f89115b1e36ee165e944f83065c7fe84717aa5</code>
               </div>
 
               <div class="dl-secondary-links">
-                <a id="rel-sums-link" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.4/SHA256SUMS.txt">SHA256SUMS.txt</a>
-                <a id="rel-page-link" href="https://github.com/Ljiaooo/tarn-releases/releases/tag/v0.1.4">GitHub Releases</a>
+                <a id="rel-sums-link" href="https://github.com/Ljiaooo/tarn-releases/releases/download/v0.1.5/SHA256SUMS.txt">SHA256SUMS.txt</a>
+                <a id="rel-page-link" href="https://github.com/Ljiaooo/tarn-releases/releases/tag/v0.1.5">GitHub Releases</a>
                 <a id="rel-issues-link" href="https://github.com/Ljiaooo/tarn-releases/issues">问题与建议</a>
                 <a href="release.json">release.json</a>
               </div>
